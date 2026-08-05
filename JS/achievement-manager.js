@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const selectedFile = document.querySelector("[data-selected-file]");
     const savedRecords = document.querySelector("[data-saved-records]");
     const saveButton = form?.querySelector('button[type="submit"]');
+    const logoutButton = document.querySelector("[data-admin-logout]");
 
     let currentFile = null;
 
@@ -55,10 +56,29 @@ document.addEventListener("DOMContentLoaded", () => {
             message: "服务器返回了无法识别的内容"
         }));
         if (!response.ok || !payload.ok) {
+            if (response.status === 401) {
+                window.location.replace("/admin-login.html");
+            }
             throw new Error(payload.message || "操作失败");
         }
         return payload;
     }
+
+    async function initializeCloudSession() {
+        try {
+            const response = await fetch("/api/session", { cache: "no-store" });
+            if (!response.ok) return;
+            const payload = await response.json();
+            if (payload.authenticated) logoutButton.hidden = false;
+        } catch (_) {
+            // 本地管理器没有会话接口，保持退出按钮隐藏。
+        }
+    }
+
+    logoutButton?.addEventListener("click", async () => {
+        await fetch("/api/logout", { method: "POST" });
+        window.location.replace("/admin-login.html");
+    });
 
     async function analyzeFile(file) {
         const formData = new FormData();
@@ -191,5 +211,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
+    initializeCloudSession();
     loadSavedRecords();
 });

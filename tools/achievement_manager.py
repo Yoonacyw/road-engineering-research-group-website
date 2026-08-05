@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import argparse
+import hmac
 import hashlib
 import html
 import io
@@ -31,6 +32,16 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlparse
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
+
+from admin_cloud import (
+    CloudConfig,
+    GitHubError,
+    GitHubRepository,
+    LoginRateLimiter,
+    create_session_cookie,
+    session_username,
+    verify_password,
+)
 
 try:
     from pypdf import PdfReader
@@ -126,6 +137,18 @@ DOI_PATTERN = re.compile(
 )
 YEAR_PATTERN = re.compile(r"\b(?:19|20)\d{2}\b")
 CONTENT_WRITE_LOCK = threading.Lock()
+CLOUD_CONFIG: CloudConfig | None = None
+CLOUD_REPOSITORY: GitHubRepository | None = None
+LOGIN_RATE_LIMITER = LoginRateLimiter()
+CLOUD_ALLOWED_STATIC_FILES = {
+    "/admin-login.html",
+    "/achievement-manager.html",
+    "/news-manager.html",
+    "/CSS/achievement-manager.css",
+    "/JS/admin-login.js",
+    "/JS/achievement-manager.js",
+    "/JS/news-manager.js",
+}
 
 
 def ensure_storage() -> None:
@@ -311,14 +334,11 @@ def achievement_html(record: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def sync_achievements_to_publications(
+def render_achievements_page(
+    source: str,
     records: list[dict[str, Any]],
-) -> None:
-    """用 JSON 数据完整重建 publications.html 的自动成果区。"""
-    if not PUBLICATIONS_FILE.exists():
-        raise ValueError("找不到 publications.html")
-
-    source = PUBLICATIONS_FILE.read_text(encoding="utf-8")
+) -> str:
+    """在给定页面源码中完整重建自动成果区，并返回新源码。"""
     if ACHIEVEMENT_AUTO_START_MARKER not in source:
         raise ValueError("publications.html 中缺少自动成果起始标记")
     if ACHIEVEMENT_END_MARKER not in source:
@@ -344,6 +364,17 @@ def sync_achievements_to_publications(
     replacement = "\n".join(replacement_lines)
     updated = source[:start_line] + replacement + source[end_line:]
 
+    return updated
+
+
+def sync_achievements_to_publications(
+    records: list[dict[str, Any]],
+) -> None:
+    """用 JSON 数据完整重建 publications.html 的自动成果区。"""
+    if not PUBLICATIONS_FILE.exists():
+        raise ValueError("找不到 publications.html")
+    source = PUBLICATIONS_FILE.read_text(encoding="utf-8")
+    updated = render_achievements_page(source, records)
     temporary = PUBLICATIONS_FILE.with_suffix(".html.tmp")
     temporary.write_text(updated, encoding="utf-8")
     temporary.replace(PUBLICATIONS_FILE)
@@ -415,12 +446,8 @@ def news_html(record: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def sync_news_to_page(records: list[dict[str, Any]]) -> None:
-    """只重建 news.html 中预留的自动动态区域。"""
-    if not NEWS_PAGE_FILE.exists():
-        raise ValueError("找不到 news.html")
-
-    source = NEWS_PAGE_FILE.read_text(encoding="utf-8")
+def render_news_page(source: str, records: list[dict[str, Any]]) -> str:
+    """在给定页面源码中重建自动动态区域，并返回新源码。"""
     if NEWS_AUTO_START_MARKER not in source:
         raise ValueError("news.html 中缺少自动动态起始标记")
     if NEWS_AUTO_END_MARKER not in source:
@@ -449,6 +476,15 @@ def sync_news_to_page(records: list[dict[str, Any]]) -> None:
     replacement = "\n".join(replacement_lines)
     updated = source[:start_line] + replacement + source[end_line:]
 
+    return updated
+
+
+def sync_news_to_page(records: list[dict[str, Any]]) -> None:
+    """只重建 news.html 中预留的自动动态区域。"""
+    if not NEWS_PAGE_FILE.exists():
+        raise ValueError("找不到 news.html")
+    source = NEWS_PAGE_FILE.read_text(encoding="utf-8")
+    updated = render_news_page(source, records)
     temporary = NEWS_PAGE_FILE.with_suffix(".html.tmp")
     temporary.write_text(updated, encoding="utf-8")
     temporary.replace(NEWS_PAGE_FILE)
@@ -2196,7 +2232,7 @@ def open_manager_page(url: str) -> None:
 
 
 class AchievementRequestHandler(SimpleHTTPRequestHandler):
-    server_version = "ResearchGroupContentManager/2.0"
+    server_version = "ResearchGroupContentManager/3.0"
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, directory=str(ROOT), **kwargs)
@@ -2204,10 +2240,27 @@ class AchievementRequestHandler(SimpleHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:
         print(f"[{self.log_date_time_string()}] {format % args}")
 
+    def end_headers(self) -> None:
+        if CLOUD_CONFIG is not None:
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "same-origin")
+            self.send_header(
+                "Content-Security-Policy",
+                "default-src 'self'; img-src 'self' data:; "
+                "style-src 'self'; script-src 'self'; connect-src 'self'; "
+                "base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+            )
+            self.send_header(
+                "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+            )
+        super().end_headers()
+
     def send_json(
         self,
         payload: dict[str, Any] | list[dict[str, Any]],
         status: HTTPStatus = HTTPStatus.OK,
+        extra_headers: dict[str, str] | None = None,
     ) -> None:
         encoded = json.dumps(
             payload,
@@ -2217,6 +2270,8 @@ class AchievementRequestHandler(SimpleHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(encoded)))
         self.send_header("Cache-Control", "no-store")
+        for name, value in (extra_headers or {}).items():
+            self.send_header(name, value)
         self.end_headers()
         self.wfile.write(encoded)
 
@@ -2227,12 +2282,161 @@ class AchievementRequestHandler(SimpleHTTPRequestHandler):
     ) -> None:
         self.send_json({"ok": False, "message": message}, status)
 
+    def redirect(self, location: str, status: HTTPStatus = HTTPStatus.FOUND) -> None:
+        self.send_response(status)
+        self.send_header("Location", location)
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+
+    def is_authenticated(self) -> bool:
+        if CLOUD_CONFIG is None:
+            return True
+        return bool(
+            session_username(self.headers.get("Cookie", ""), CLOUD_CONFIG)
+        )
+
+    def same_origin_request(self) -> bool:
+        if CLOUD_CONFIG is None:
+            return True
+        origin = self.headers.get("Origin", "")
+        if not origin:
+            return False
+        parsed = urlparse(origin)
+        forwarded_proto = self.headers.get("X-Forwarded-Proto", "https")
+        expected = f"{forwarded_proto}://{self.headers.get('Host', '')}"
+        supplied = f"{parsed.scheme}://{parsed.netloc}"
+        return hmac.compare_digest(supplied, expected)
+
+    def cloud_repository(self) -> GitHubRepository:
+        if CLOUD_REPOSITORY is None:
+            raise ValueError("云端仓库客户端尚未初始化")
+        return CLOUD_REPOSITORY
+
+    def records_for_response(
+        self, records: list[dict[str, Any]], path_field: str
+    ) -> list[dict[str, Any]]:
+        if CLOUD_CONFIG is None:
+            return records
+        normalized = []
+        for record in records:
+            item = dict(record)
+            path = str(item.get(path_field, "")).strip()
+            if path:
+                item[path_field] = CLOUD_CONFIG.public_url(path)
+            normalized.append(item)
+        return normalized
+
+    def handle_login(self) -> None:
+        if CLOUD_CONFIG is None:
+            self.send_api_error("本地模式不需要登录", HTTPStatus.NOT_FOUND)
+            return
+        if not self.same_origin_request():
+            self.send_api_error("请求来源校验失败", HTTPStatus.FORBIDDEN)
+            return
+        address = self.client_address[0]
+        if LOGIN_RATE_LIMITER.is_blocked(address):
+            self.send_api_error(
+                "登录失败次数过多，请 15 分钟后再试",
+                HTTPStatus.TOO_MANY_REQUESTS,
+            )
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError as exc:
+            raise ValueError("请求长度不正确") from exc
+        if not 0 < length <= 16 * 1024:
+            raise ValueError("登录请求大小不正确")
+        try:
+            payload = json.loads(self.rfile.read(length).decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise ValueError("登录请求格式不正确") from exc
+        username = str(payload.get("username", ""))
+        password = str(payload.get("password", ""))
+        username_ok = hmac.compare_digest(username, CLOUD_CONFIG.username)
+        password_ok = verify_password(password, CLOUD_CONFIG.password_hash)
+        if not (username_ok and password_ok):
+            LOGIN_RATE_LIMITER.record_failure(address)
+            self.send_api_error("用户名或密码不正确", HTTPStatus.UNAUTHORIZED)
+            return
+        LOGIN_RATE_LIMITER.clear(address)
+        session = create_session_cookie(CLOUD_CONFIG)
+        self.send_json(
+            {"ok": True, "message": "登录成功"},
+            extra_headers={
+                "Set-Cookie": (
+                    f"admin_session={session}; Path=/; Max-Age=43200; "
+                    "HttpOnly; Secure; SameSite=Strict"
+                )
+            },
+        )
+
+    def handle_logout(self) -> None:
+        self.send_json(
+            {"ok": True, "message": "已安全退出"},
+            extra_headers={
+                "Set-Cookie": (
+                    "admin_session=; Path=/; Max-Age=0; "
+                    "HttpOnly; Secure; SameSite=Strict"
+                )
+            },
+        )
+
     def do_GET(self) -> None:
         path = urlparse(self.path).path
+        if CLOUD_CONFIG is not None:
+            if path == "/healthz":
+                self.send_json({"ok": True, "service": "admin"})
+                return
+            if path in {"/", "/admin"}:
+                self.redirect(
+                    "/achievement-manager.html"
+                    if self.is_authenticated()
+                    else "/admin-login.html"
+                )
+                return
+            if path == "/api/session":
+                authenticated = self.is_authenticated()
+                self.send_json(
+                    {
+                        "ok": True,
+                        "authenticated": authenticated,
+                        "username": CLOUD_CONFIG.username if authenticated else "",
+                        "publicSiteUrl": CLOUD_CONFIG.public_site_url,
+                    }
+                )
+                return
+            if path == "/admin-login.html":
+                if self.is_authenticated():
+                    self.redirect("/achievement-manager.html")
+                    return
+                super().do_GET()
+                return
+            if path in {"/CSS/achievement-manager.css", "/JS/admin-login.js"}:
+                super().do_GET()
+                return
+            if not self.is_authenticated():
+                if path.startswith("/api/"):
+                    self.send_api_error("请先登录管理员后台", HTTPStatus.UNAUTHORIZED)
+                else:
+                    self.redirect("/admin-login.html")
+                return
+            if path not in CLOUD_ALLOWED_STATIC_FILES and not path.startswith("/api/"):
+                self.send_error(HTTPStatus.NOT_FOUND)
+                return
         if path == "/api/achievements":
             try:
-                self.send_json({"ok": True, "records": load_achievements()})
-            except ValueError as exc:
+                records = (
+                    self.cloud_repository().read_json_list("data/achievements.json")
+                    if CLOUD_CONFIG is not None
+                    else load_achievements()
+                )
+                self.send_json(
+                    {
+                        "ok": True,
+                        "records": self.records_for_response(records, "pdf"),
+                    }
+                )
+            except (ValueError, GitHubError) as exc:
                 self.send_api_error(
                     str(exc),
                     HTTPStatus.INTERNAL_SERVER_ERROR,
@@ -2240,8 +2444,18 @@ class AchievementRequestHandler(SimpleHTTPRequestHandler):
             return
         if path == "/api/news":
             try:
-                self.send_json({"ok": True, "records": load_news()})
-            except ValueError as exc:
+                records = (
+                    self.cloud_repository().read_json_list("data/news.json")
+                    if CLOUD_CONFIG is not None
+                    else load_news()
+                )
+                self.send_json(
+                    {
+                        "ok": True,
+                        "records": self.records_for_response(records, "attachment"),
+                    }
+                )
+            except (ValueError, GitHubError) as exc:
                 self.send_api_error(
                     str(exc),
                     HTTPStatus.INTERNAL_SERVER_ERROR,
@@ -2252,6 +2466,19 @@ class AchievementRequestHandler(SimpleHTTPRequestHandler):
     def do_POST(self) -> None:
         path = urlparse(self.path).path
         try:
+            if path == "/api/login":
+                self.handle_login()
+                return
+            if CLOUD_CONFIG is not None:
+                if not self.is_authenticated():
+                    self.send_api_error("请先登录管理员后台", HTTPStatus.UNAUTHORIZED)
+                    return
+                if not self.same_origin_request():
+                    self.send_api_error("请求来源校验失败", HTTPStatus.FORBIDDEN)
+                    return
+                if path == "/api/logout":
+                    self.handle_logout()
+                    return
             fields, files = parse_multipart(self)
             file_item = files.get("file")
             if not file_item:
@@ -2277,7 +2504,7 @@ class AchievementRequestHandler(SimpleHTTPRequestHandler):
                 return
 
             self.send_api_error("接口不存在", HTTPStatus.NOT_FOUND)
-        except ValueError as exc:
+        except (ValueError, GitHubError) as exc:
             self.send_api_error(str(exc))
         except Exception as exc:
             print(f"未处理错误：{exc!r}")
@@ -2292,6 +2519,9 @@ class AchievementRequestHandler(SimpleHTTPRequestHandler):
         original_filename: str,
         pdf_bytes: bytes,
     ) -> None:
+        if CLOUD_CONFIG is not None:
+            self.save_new_achievement_cloud(fields, original_filename, pdf_bytes)
+            return
         if not pdf_bytes.startswith(b"%PDF"):
             raise ValueError("所选文件不是有效的 PDF")
 
@@ -2370,12 +2600,89 @@ class AchievementRequestHandler(SimpleHTTPRequestHandler):
             HTTPStatus.CREATED,
         )
 
+    def save_new_achievement_cloud(
+        self,
+        fields: dict[str, str],
+        original_filename: str,
+        pdf_bytes: bytes,
+    ) -> None:
+        if not pdf_bytes.startswith(b"%PDF"):
+            raise ValueError("所选文件不是有效的 PDF")
+        achievement_type = fields.get("type", "paper")
+        if achievement_type not in VALID_TYPES:
+            raise ValueError("成果类型不正确")
+        year = fields.get("year", "").strip()
+        if not re.fullmatch(r"(?:19|20)\d{2}", year):
+            raise ValueError("请输入四位成果年份")
+        title = fields.get("title", "").strip()
+        if not title:
+            raise ValueError("成果题目不能为空")
+
+        record_id = datetime.now().strftime("%Y%m%d%H%M%S") + "-" + uuid.uuid4().hex[:8]
+        stored_filename = f"{record_id}.pdf"
+        relative_pdf = f"files/achievements/{year}/{stored_filename}"
+        doi = re.sub(
+            r"^https?://(?:dx\.)?doi\.org/", "", fields.get("doi", "").strip()
+        )
+        authors = normalize_authors_for_paper(fields.get("authors", ""), title)
+        author_line = normalize_authors_for_paper(
+            fields.get("authorLine", "") or authors, title, 3
+        )
+        digest = hashlib.sha256(pdf_bytes).hexdigest()
+        record = {
+            "id": record_id,
+            "type": achievement_type,
+            "year": year,
+            "title": title,
+            "authorLine": author_line,
+            "authors": authors,
+            "journal": fields.get("journal", "").strip(),
+            "citation": fields.get("citation", "").strip(),
+            "doi": doi,
+            "pdf": relative_pdf,
+            "originalFilename": Path(original_filename).name,
+            "addedAt": datetime.now().astimezone().isoformat(timespec="seconds"),
+            "sourceSha256": digest,
+        }
+
+        repository = self.cloud_repository()
+        with CONTENT_WRITE_LOCK:
+            records = repository.read_json_list("data/achievements.json")
+            if any(str(item.get("sourceSha256", "")) == digest for item in records):
+                raise ValueError("该 PDF 已经发布过，不能重复添加")
+            updated_records = [*records, record]
+            page_source = repository.read_file("publications.html").decode("utf-8")
+            updated_page = render_achievements_page(page_source, updated_records)
+            commit_sha = repository.commit_files(
+                {
+                    relative_pdf: pdf_bytes,
+                    "data/achievements.json": (
+                        json.dumps(updated_records, ensure_ascii=False, indent=2) + "\n"
+                    ).encode("utf-8"),
+                    "publications.html": updated_page.encode("utf-8"),
+                },
+                f"管理员发布成果：{title[:60]}",
+            )
+        response_record = self.records_for_response([record], "pdf")[0]
+        self.send_json(
+            {
+                "ok": True,
+                "message": "成果已提交到 GitHub，公开网站正在自动更新",
+                "record": response_record,
+                "commit": commit_sha,
+            },
+            HTTPStatus.CREATED,
+        )
+
     def save_new_news(
         self,
         fields: dict[str, str],
         original_filename: str,
         file_bytes: bytes,
     ) -> None:
+        if CLOUD_CONFIG is not None:
+            self.save_new_news_cloud(fields, original_filename, file_bytes)
+            return
         safe_filename = Path(original_filename).name
         suffix = Path(safe_filename).suffix.lower()
         if suffix not in NEWS_ALLOWED_SUFFIXES:
@@ -2465,11 +2772,97 @@ class AchievementRequestHandler(SimpleHTTPRequestHandler):
             HTTPStatus.CREATED,
         )
 
+    def save_new_news_cloud(
+        self,
+        fields: dict[str, str],
+        original_filename: str,
+        file_bytes: bytes,
+    ) -> None:
+        safe_filename = Path(original_filename).name
+        suffix = Path(safe_filename).suffix.lower()
+        if suffix not in NEWS_ALLOWED_SUFFIXES:
+            raise ValueError("学术动态附件格式不受支持")
+        analyzed = analyze_news_attachment(file_bytes, safe_filename)
+        category = fields.get("category", "other").strip()
+        if category not in VALID_NEWS_TYPES:
+            raise ValueError("动态类型不正确")
+        raw_date = fields.get("date", "").strip()
+        try:
+            event_date = datetime.strptime(raw_date, "%Y-%m-%d")
+        except ValueError as exc:
+            raise ValueError("请输入有效的动态日期") from exc
+        if not 1900 <= event_date.year <= 2100:
+            raise ValueError("动态日期年份应在 1900 至 2100 之间")
+        title = normalize_metadata(fields.get("title", ""))
+        summary = normalize_metadata(fields.get("summary", ""))
+        if not title:
+            raise ValueError("动态标题不能为空")
+        if not summary:
+            raise ValueError("动态摘要不能为空")
+        if len(title) > 240:
+            raise ValueError("动态标题不能超过 240 个字符")
+        if len(summary) > 1200:
+            raise ValueError("动态摘要不能超过 1200 个字符")
+
+        digest = hashlib.sha256(file_bytes).hexdigest()
+        year = str(event_date.year)
+        record_id = f"{event_date:%Y%m%d}-{digest[:12]}"
+        stored_filename = f"{record_id}{suffix}"
+        relative_attachment = f"files/news/{year}/{stored_filename}"
+        record = {
+            "id": record_id,
+            "category": category,
+            "date": raw_date,
+            "title": title,
+            "summary": summary,
+            "attachment": relative_attachment,
+            "image": relative_attachment if suffix in NEWS_IMAGE_SUFFIXES else "",
+            "originalFilename": safe_filename,
+            "mimeType": str(analyzed.get("mimeType", "")),
+            "addedAt": datetime.now().astimezone().isoformat(timespec="seconds"),
+            "sourceSha256": digest,
+        }
+
+        repository = self.cloud_repository()
+        with CONTENT_WRITE_LOCK:
+            records = repository.read_json_list("data/news.json")
+            if any(str(item.get("sourceSha256", "")) == digest for item in records):
+                raise ValueError("该附件已经发布过，不能重复添加")
+            updated_records = [*records, record]
+            page_source = repository.read_file("news.html").decode("utf-8")
+            updated_page = render_news_page(page_source, updated_records)
+            commit_sha = repository.commit_files(
+                {
+                    relative_attachment: file_bytes,
+                    "data/news.json": (
+                        json.dumps(updated_records, ensure_ascii=False, indent=2) + "\n"
+                    ).encode("utf-8"),
+                    "news.html": updated_page.encode("utf-8"),
+                },
+                f"管理员发布学术动态：{title[:60]}",
+            )
+        response_record = self.records_for_response([record], "attachment")[0]
+        self.send_json(
+            {
+                "ok": True,
+                "message": "学术动态已提交到 GitHub，公开网站正在自动更新",
+                "record": response_record,
+                "commit": commit_sha,
+            },
+            HTTPStatus.CREATED,
+        )
+
 
 def main() -> None:
+    global CLOUD_CONFIG, CLOUD_REPOSITORY
     parser = argparse.ArgumentParser(description="启动网站内容附件管理器")
-    parser.add_argument("--port", type=int, default=8770)
+    parser.add_argument("--port", type=int)
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument(
+        "--cloud",
+        action="store_true",
+        help="以 Render 云端管理员后台模式启动",
+    )
     actions = parser.add_mutually_exclusive_group()
     actions.add_argument(
         "--prepare-incoming",
@@ -2518,19 +2911,28 @@ def main() -> None:
     except ValueError as exc:
         parser.exit(1, f"错误：{exc}\n")
 
-    ensure_storage()
+    if args.cloud:
+        try:
+            CLOUD_CONFIG = CloudConfig.from_environment()
+        except ValueError as exc:
+            parser.exit(1, f"云端配置错误：{exc}\n")
+        CLOUD_REPOSITORY = GitHubRepository(CLOUD_CONFIG)
+    else:
+        ensure_storage()
+
+    port = args.port or int(os.environ.get("PORT", "8770"))
+    host = "0.0.0.0" if args.cloud else "127.0.0.1"
     server = ThreadingHTTPServer(
-        ("127.0.0.1", args.port),
+        (host, port),
         AchievementRequestHandler,
     )
-    manager_url = (
-        f"http://127.0.0.1:{args.port}/achievement-manager.html"
-    )
-    print("网站内容附件管理器已启动：")
+    manager_url = f"http://127.0.0.1:{port}/achievement-manager.html"
+    print("网站内容附件管理器已启动：" if not args.cloud else "Render 管理员后台已启动：")
     print(manager_url)
-    print("完成后在此窗口按 Ctrl+C 关闭。")
+    if not args.cloud:
+        print("完成后在此窗口按 Ctrl+C 关闭。")
 
-    if not args.no_browser:
+    if not args.cloud and not args.no_browser:
         threading.Timer(
             0.6,
             open_manager_page,

@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: road-engineering-admin
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-achievements.txt
+    startCommand: python tools/achievement_manager.py --cloud
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: ADMIN_GITHUB_REPOSITORY
+        value: Yoonacyw/road-engineering-research-group-website
+      - key: ADMIN_GITHUB_BRANCH
+        value: main
+      - key: ADMIN_PUBLIC_SITE_URL
+        value: https://yoonacyw.github.io/road-engineering-research-group-website/
+      - key: ADMIN_GITHUB_TOKEN
+        sync: false
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: ADMIN_SESSION_SECRET
+        generateValue: true

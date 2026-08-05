@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>管理员登录</title>
+    <link rel="stylesheet" href="CSS/achievement-manager.css">
+    <script src="JS/admin-login.js" defer></script>
+</head>
+<body>
+    <main class="login-shell">
+        <section class="login-card">
+            <span class="manager-kicker">RENDER ADMIN</span>
+            <h1>网站管理员登录</h1>
+            <p>登录后可直接上传附件、识别内容、人工核对并发布到公开网站。</p>
+            <form id="admin-login-form" class="login-form">
+                <label>
+                    <span>管理员用户名</span>
+                    <input name="username" type="text" autocomplete="username" required autofocus>
+                </label>
+                <label>
+                    <span>管理员密码</span>
+                    <input name="password" type="password" autocomplete="current-password" required>
+                </label>
+                <button class="save-button" type="submit">安全登录</button>
+            </form>
+            <p class="manager-status" data-login-status aria-live="polite">请输入管理员账号和密码</p>
+            <a class="login-public-link" href="https://yoonacyw.github.io/road-engineering-research-group-website/">返回公开网站</a>
+        </section>
+    </main>
+</body>
+</html>

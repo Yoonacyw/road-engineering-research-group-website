@@ -10,22 +10,34 @@
 4. 打开 **Actions**，等待“部署课题组网站到 GitHub Pages”完成。
 5. 项目仓库的网址通常为 `https://你的用户名.github.io/仓库名/`；若仓库名是 `你的用户名.github.io`，网址为 `https://你的用户名.github.io/`。
 
-## 在线更新成果
+## Render 管理员后台（推荐）
 
-1. 在 GitHub 的 `incoming-achievements` 目录上传 PDF。
-2. 等待“识别成果 PDF（等待人工确认）”生成同名 JSON。
-3. 在线编辑 JSON，核对题名、作者、年份等字段。
-4. 在 Actions 手动运行“发布已人工确认的成果”。发布成功后网站会自动重新部署。
+管理员可以在受密码保护的 Render 网页中直接上传附件。服务器识别内容后只生成草稿；管理员核对并点击确认，服务器才会把附件、JSON 和对应公开页面作为同一个 Git 提交写入 GitHub。随后现有 GitHub Pages 工作流自动更新公开网站。
 
-## 在线更新学术动态
+### 首次部署
 
-按照 `incoming-news/README.md` 上传附件、检查识别 JSON，再手动运行“发布已人工确认的学术动态”。
+1. 在 GitHub 创建 Fine-grained personal access token，仅授权本仓库，并给予 **Contents: Read and write**；不要把令牌写入任何文件。
+2. 在本机运行 `python tools/generate_admin_secrets.py`，设置一个至少 12 个字符的管理员密码，并复制生成的 `ADMIN_PASSWORD_HASH`。密码本身不会显示，也不会写入项目。
+3. 在 Render 选择 **New → Blueprint**，连接本仓库；Render 会读取根目录的 `render.yaml`。
+4. 创建时填写 `ADMIN_GITHUB_TOKEN`、`ADMIN_USERNAME`、`ADMIN_PASSWORD_HASH`。`ADMIN_SESSION_SECRET` 由 Render 自动生成。
+5. 部署完成后打开 Render 提供的 `https://...onrender.com/` 地址并登录。
+
+Render 中的密钥只存放在环境变量中，仓库和公开网站均不包含管理员密码或 GitHub 令牌。
+
+### 日常发布
+
+1. 登录 Render 管理员后台。
+2. 在“成果附件管理器”上传 PDF，或切换到“学术动态管理器”上传动态附件。
+3. 等待识别，人工核对题名、作者、日期、摘要等字段。
+4. 点击确认发布。页面提示已提交 GitHub 后，等待 GitHub Pages 自动部署即可。
+
+旧的 `incoming-achievements`、`incoming-news` 和 Actions 审核流程仍保留，作为管理员后台不可用时的备用方案。
 
 ## 本地管理员界面
 
 双击 `启动网站内容管理器.bat` 可在本机继续使用成果上传界面和学术动态界面。管理员 HTML、管理器 JavaScript/CSS、Python 后端、待审核目录以及 GitHub 配置不会被复制到公开网站目录。
 
-GitHub Pages 只托管静态文件，因此公开网址中不提供可写入仓库的管理员表单；在线管理通过 GitHub 的文件上传、人工审核和 Actions 完成。
+本地模式不需要登录，也不会读取 Render 环境变量；云端模式使用 `python tools/achievement_manager.py --cloud` 启动，并在缺少密钥时拒绝启动。
 
 ## 本地检查公开站点
 

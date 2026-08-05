@@ -76,12 +76,70 @@ textarea {
     text-decoration: none;
 }
 
+.manager-logout {
+    background: transparent;
+    cursor: pointer;
+}
+
 .manager-header-actions {
     flex: 0 0 auto;
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 10px;
+}
+
+.login-shell {
+    min-height: 100vh;
+    padding: 32px 20px;
+    display: grid;
+    place-items: center;
+}
+
+.login-card {
+    width: min(460px, 100%);
+    padding: clamp(30px, 6vw, 48px);
+    color: var(--text);
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(7, 27, 47, 0.12);
+}
+
+.login-card h1 {
+    margin: 14px 0 12px;
+    color: var(--navy);
+}
+
+.login-card > p {
+    line-height: 1.75;
+}
+
+.login-form {
+    margin-top: 25px;
+    display: grid;
+    gap: 16px;
+}
+
+.login-form label {
+    display: grid;
+    gap: 8px;
+    color: var(--navy);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.login-form input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #beced5;
+    border-radius: 6px;
+}
+
+.login-public-link {
+    display: inline-block;
+    margin-top: 18px;
+    color: var(--blue);
 }
 
 .manager-card {
