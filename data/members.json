@@ -179,11 +179,13 @@
       "交能融合",
       "聚氨酯改性沥青"
     ],
-    "order": 99,
+    "order": 20,
     "example": false,
     "photo": "images/members/uploads/member-1cec6e2ab3a4.jpg",
     "originalFilename": "1f3198648999afd276ac31a95f9430db..jpg",
     "mimeType": "image/jpeg",
-    "addedAt": "2026-08-05T03:33:09+00:00"
+    "addedAt": "2026-08-05T03:33:09+00:00",
+    "affiliation": "公路学院",
+    "editedAt": "2026-08-05T06:31:44+00:00"
   }
 ]
