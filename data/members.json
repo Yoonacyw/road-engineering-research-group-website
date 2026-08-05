@@ -35,7 +35,8 @@
     "photo": "images/members/fuzheng.jpg",
     "originalFilename": "fuzheng.jpg",
     "order": 20,
-    "example": false
+    "example": false,
+    "editedAt": "2026-08-05T03:34:41+00:00"
   },
   {
     "id": "postdoc-shike",
