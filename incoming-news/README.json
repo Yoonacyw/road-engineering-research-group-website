@@ -1,0 +1,9 @@
+{
+  "_instructions": "请检查并修改下面字段，保存后到 Actions 运行“发布已人工确认的学术动态”",
+  "_attachment": "README.md",
+  "_warning": "日期未从附件中可靠识别，请人工核对",
+  "category": "other",
+  "date": "2026-08-05",
+  "title": "学术动态附件待审核目录",
+  "summary": "# 学术动态附件待审核目录 此目录用于通过 GitHub 网页上传学术动态附件。支持 PDF、DOCX、TXT、MD、JPG、JPEG、PNG、WEBP，单个文件不超过 80 MB。 1. 在 GitHub 仓库中打开本目录，选择 **Add file → Upload files**，上传附件并提交到 `main`。 2. 等待 Actions 中的“识别学术动态附件（等待人工确认）”完成。"
+}
