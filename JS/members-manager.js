@@ -67,7 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
         editRecordId = record.id;
         currentFile = null;
         fileInput.value = "";
-        ["category", "year", "name", "role", "title", "summary", "order"].forEach((name) => {
+        ["category", "year", "name", "role", "affiliation", "title", "summary", "order"].forEach((name) => {
             setFormValue(name, record[name]);
         });
         setFormValue("id", record.id);

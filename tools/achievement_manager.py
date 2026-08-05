@@ -261,6 +261,7 @@ def member_card_html(record: dict[str, Any], indent: str) -> str:
     photo = str(record.get("photo", "")).strip()
     name = html.escape(str(record.get("name", "")))
     role = html.escape(str(record.get("role", "")))
+    affiliation = html.escape(str(record.get("affiliation", "")))
     title = html.escape(str(record.get("title", "")))
     summary = html.escape(str(record.get("summary", "")))
     record_id = html.escape(str(record.get("id", "")), quote=True)
@@ -281,20 +282,28 @@ def member_card_html(record: dict[str, Any], indent: str) -> str:
         for tag in tags
         if str(tag).strip()
     )
-    return "\n".join(
-        [
+    lines = [
             f'{indent}<article class="{classes}" data-member-id="{record_id}">',
             f"{indent}    {photo_markup}",
             f'{indent}    <div class="member-detail">',
             f'{indent}        <span class="member-role">{role}</span>',
             f"{indent}        <h3>{name}</h3>",
-            f'{indent}        <p class="member-title">{title}</p>',
+    ]
+    if affiliation:
+        lines.append(
+            f'{indent}        <p class="member-affiliation">{affiliation}</p>'
+        )
+    if title:
+        lines.append(f'{indent}        <p class="member-title">{title}</p>')
+    lines.extend(
+        [
             f'{indent}        <p class="{summary_class}">{summary}</p>',
             f'{indent}        <div class="tag-list">{tag_markup}</div>',
             f"{indent}    </div>",
             f"{indent}</article>",
         ]
     )
+    return "\n".join(lines)
 
 
 def member_simple_section_html(
@@ -2509,6 +2518,7 @@ def validated_member_fields(fields: dict[str, str]) -> dict[str, Any]:
         raise ValueError("成员分类不正确")
     name = normalize_metadata(fields.get("name", ""))
     role = normalize_metadata(fields.get("role", ""))
+    affiliation = normalize_metadata(fields.get("affiliation", ""))
     title = normalize_metadata(fields.get("title", ""))
     summary = normalize_metadata(fields.get("summary", ""))
     year = fields.get("year", "").strip()
@@ -2522,8 +2532,8 @@ def validated_member_fields(fields: dict[str, str]) -> dict[str, Any]:
         raise ValueError("成员简介不能为空")
     if len(name) > 80:
         raise ValueError("成员姓名不能超过 80 个字符")
-    if len(role) > 120 or len(title) > 160:
-        raise ValueError("成员身份或研究方向过长")
+    if len(role) > 120 or len(title) > 160 or len(affiliation) > 180:
+        raise ValueError("成员身份、所在单位或研究方向过长")
     if len(summary) > 1200:
         raise ValueError("成员简介不能超过 1200 个字符")
     tags = [
@@ -2540,6 +2550,7 @@ def validated_member_fields(fields: dict[str, str]) -> dict[str, Any]:
         "year": year,
         "name": name,
         "role": role,
+        "affiliation": affiliation,
         "title": title,
         "summary": summary,
         "tags": tags,

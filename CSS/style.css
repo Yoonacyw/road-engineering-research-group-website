@@ -198,7 +198,7 @@ code { padding: 2px 7px; color: var(--navy-800); background: #e6eff3; border-rad
 .member-detail { min-width: 0; }
 .member-role, .achievement-type { padding: 4px 9px; display: inline-flex; color: var(--navy-800); background: #e4f7f8; border: 1px solid #c7ebed; border-radius: 4px; font-size: 10px; font-weight: 800; }
 .member-detail h3 { margin: 13px 0 4px; color: var(--navy-900); font-family: Georgia, "Noto Serif SC", serif; font-size: 27px; }
-.member-title { color: var(--blue-600); font-size: 12px; font-weight: 700; }
+.member-title, .member-affiliation { color: var(--blue-600); font-size: 12px; font-weight: 700; }
 .member-detail p { font-size: 13px; }
 .placeholder-panel { padding: 42px; background: repeating-linear-gradient(-45deg, #f7fafb, #f7fafb 10px, #f2f7f8 10px, #f2f7f8 20px); border: 1px dashed var(--line-strong); border-radius: var(--radius-md); text-align: center; }
 .placeholder-panel.slim { padding: 32px; }
@@ -523,7 +523,8 @@ p,
     font-size: 12px;
 }
 
-.member-title {
+.member-title,
+.member-affiliation {
     font-size: 14px;
 }
 
@@ -1530,13 +1531,14 @@ p,
     line-height: 1.3;
 }
 
-.members-page .unified-member-card .member-title {
+.members-page .unified-member-card .member-title,
+.members-page .unified-member-card .member-affiliation {
     margin-top: 0;
     margin-bottom: 11px;
     font-size: 14px;
 }
 
-.members-page .unified-member-card .member-detail > p:not(.member-title) {
+.members-page .unified-member-card .member-detail > p:not(.member-title):not(.member-affiliation) {
     margin-top: 0;
     margin-bottom: 0;
     font-size: 15px;

@@ -216,6 +216,7 @@ class RenderAdminTests(unittest.TestCase):
                     "year": "2026",
                     "name": "测试成员",
                     "role": "硕士研究生 · 2026级",
+                    "affiliation": "测试大学交通学院",
                     "title": "道路材料方向",
                     "summary": "仅用于自动测试的成员简介。",
                     "tags": "道路材料，功能路面",
@@ -228,6 +229,7 @@ class RenderAdminTests(unittest.TestCase):
             self.assertIn("members.html", member_files)
             self.assertEqual(len([path for path in member_files if path.endswith(".png")]), 1)
             self.assertIn("测试成员", member_files["members.html"].decode("utf-8"))
+            self.assertIn("测试大学交通学院", member_files["members.html"].decode("utf-8"))
 
             achievement = json.loads(repository.files["data/achievements.json"].decode("utf-8"))[0]
             manager.AchievementRequestHandler.update_achievement(
@@ -256,6 +258,7 @@ class RenderAdminTests(unittest.TestCase):
                     "year": "2026",
                     "name": "测试成员（已修改）",
                     "role": "硕士研究生 · 2026级",
+                    "affiliation": "另一所大学道路学院",
                     "title": "道路材料方向",
                     "summary": "修改后的成员简介。",
                     "tags": "道路材料",
@@ -264,6 +267,7 @@ class RenderAdminTests(unittest.TestCase):
                 None,
             )
             self.assertIn("测试成员（已修改）", repository.commits[-1][0]["members.html"].decode("utf-8"))
+            self.assertIn("另一所大学道路学院", repository.commits[-1][0]["members.html"].decode("utf-8"))
 
             manager.AchievementRequestHandler.save_new_news_cloud(
                 handler,

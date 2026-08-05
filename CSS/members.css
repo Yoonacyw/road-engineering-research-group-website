@@ -507,7 +507,8 @@ h3.year-heading-title {
     line-height: 1.25;
 }
 
-.members-page .member-title {
+.members-page .member-title,
+.members-page .member-affiliation {
     margin: 0 0 14px;
     color: var(--members-blue);
     font-size: 13px;
