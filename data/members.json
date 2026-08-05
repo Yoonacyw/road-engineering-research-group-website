@@ -162,5 +162,25 @@
     "originalFilename": "",
     "order": 10,
     "example": true
+  },
+  {
+    "id": "member-1cec6e2ab3a4",
+    "category": "student",
+    "year": "2025",
+    "name": "陈奕玮",
+    "role": "硕士研究生 2025级",
+    "title": "功能型路面方向",
+    "summary": "1111",
+    "tags": [
+      "功能路面材料",
+      "交能融合",
+      "聚氨酯改性沥青"
+    ],
+    "order": 99,
+    "example": false,
+    "photo": "images/members/uploads/member-1cec6e2ab3a4.jpg",
+    "originalFilename": "1f3198648999afd276ac31a95f9430db..jpg",
+    "mimeType": "image/jpeg",
+    "addedAt": "2026-08-05T03:33:09+00:00"
   }
 ]
