@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>团队成员管理</title>
+    <link rel="stylesheet" href="CSS/achievement-manager.css">
+    <script src="JS/members-manager.js" defer></script>
+</head>
+<body>
+    <main class="manager-shell">
+        <header class="manager-header">
+            <div>
+                <span class="manager-kicker">MEMBER MANAGER</span>
+                <h1>团队成员管理</h1>
+                <p>上传成员照片并填写姓名与简介；也可以修改现有成员的分类、年份和展示顺序。</p>
+            </div>
+            <div class="manager-header-actions">
+                <a class="manager-page-link" href="admin-dashboard.html">管理首页</a>
+                <a class="manager-page-link" href="achievement-manager.html">科研成果</a>
+                <a class="manager-page-link" href="news-manager.html">学术动态</a>
+                <a class="manager-page-link" href="https://yoonacyw.github.io/road-engineering-research-group-website/members.html" target="_blank" rel="noopener">打开成员页</a>
+                <button class="manager-page-link manager-logout" type="button" data-admin-logout>安全退出</button>
+            </div>
+        </header>
+
+        <section class="manager-card metadata-card">
+            <div class="section-heading">
+                <span>01</span>
+                <div>
+                    <h2 data-member-form-title>新增团队成员</h2>
+                    <p>新增成员必须上传照片；修改成员时可以保留现有照片，也可以重新上传。</p>
+                </div>
+            </div>
+
+            <form id="member-form">
+                <input name="id" type="hidden">
+                <div class="member-editor-layout">
+                    <div>
+                        <label class="file-drop member-photo-drop" for="member-photo">
+                            <input id="member-photo" name="file" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                            <img data-member-photo-preview alt="成员照片预览" hidden>
+                            <strong data-member-photo-label>点击选择成员照片</strong>
+                            <span>支持 JPG、PNG、WEBP，最大 12MB</span>
+                        </label>
+                    </div>
+
+                    <div class="form-grid">
+                        <label>
+                            <span>成员分类</span>
+                            <select name="category" required>
+                                <option value="faculty">教师团队</option>
+                                <option value="postdoc">博士后</option>
+                                <option value="student">在校学生</option>
+                                <option value="alumni">毕业成员</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span>年份</span>
+                            <input name="year" type="number" min="1900" max="2099" placeholder="学生入学或毕业年份">
+                        </label>
+                        <label>
+                            <span>姓名</span>
+                            <input name="name" type="text" maxlength="80" required>
+                        </label>
+                        <label>
+                            <span>身份标签</span>
+                            <input name="role" type="text" maxlength="120" placeholder="例如：硕士研究生 · 2026级">
+                        </label>
+                        <label class="form-field-wide">
+                            <span>单位或研究方向</span>
+                            <input name="title" type="text" maxlength="160" placeholder="例如：功能型路面材料方向">
+                        </label>
+                        <label class="form-field-wide">
+                            <span>成员简介</span>
+                            <textarea name="summary" rows="5" maxlength="1200" required></textarea>
+                        </label>
+                        <label class="form-field-wide">
+                            <span>研究标签</span>
+                            <input name="tags" type="text" placeholder="多个标签用中文逗号分隔">
+                        </label>
+                        <label>
+                            <span>展示顺序</span>
+                            <input name="order" type="number" min="0" max="9999" value="100">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button class="save-button" type="submit">保存团队成员</button>
+                    <button class="secondary-button" type="button" data-cancel-edit hidden>取消修改</button>
+                    <span class="manager-status" data-manager-status aria-live="polite">等待填写成员信息</span>
+                </div>
+            </form>
+        </section>
+
+        <section class="manager-card">
+            <div class="section-heading">
+                <span>02</span>
+                <div>
+                    <h2>全部团队成员</h2>
+                    <p>点击“修改信息”后，上方表单会载入该成员的现有内容。</p>
+                </div>
+            </div>
+            <div class="saved-records" data-saved-records>
+                <p class="empty-records">正在读取……</p>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

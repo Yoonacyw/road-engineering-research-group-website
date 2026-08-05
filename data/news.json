@@ -1,1 +1,30 @@
-[]
+[
+  {
+    "id": "legacy-meeting-20260728",
+    "category": "meeting",
+    "date": "2026-07-28",
+    "title": "召开组会",
+    "summary": "2026年7月28日，课题组在渭水校区公路学院第一会议室召开组会。",
+    "attachment": "",
+    "image": "images/news/news-placeholder.svg",
+    "imageAlt": "组会现场照片待更新",
+    "originalFilename": "",
+    "displayLabel": "组会 · 2026年7月28日",
+    "addedAt": "2026-07-28T00:00:00+08:00"
+  },
+  {
+    "id": "legacy-site-upgrade-2026",
+    "category": "other",
+    "date": "2026-01-01",
+    "title": "课题组网站完成视觉与内容体系升级",
+    "summary": "网站采用道路、材料与能源的视觉语言，统一展示研究方向、团队成员、科研成果与招生信息。",
+    "attachment": "",
+    "image": "images/news/news-placeholder.svg",
+    "imageAlt": "网站建设动态图片待更新",
+    "originalFilename": "",
+    "displayLabel": "网站建设 · 2026",
+    "linkHref": "about.html",
+    "linkText": "了解团队",
+    "addedAt": "2026-01-01T00:00:00+08:00"
+  }
+]

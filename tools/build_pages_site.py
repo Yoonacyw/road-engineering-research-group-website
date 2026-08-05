@@ -36,6 +36,7 @@ PUBLIC_JS = (
 )
 PUBLIC_DATA = (
     "achievements.json",
+    "members.json",
     "news.json",
 )
 REFERENCE_PATTERN = re.compile(r"(?:href|src)=[\"']([^\"']+)[\"']")

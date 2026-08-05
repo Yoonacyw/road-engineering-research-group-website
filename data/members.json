@@ -1,0 +1,166 @@
+[
+  {
+    "id": "faculty-mafeng",
+    "category": "faculty",
+    "year": "",
+    "name": "马峰 教授",
+    "role": "课题组负责人",
+    "title": "长安大学公路学院",
+    "summary": "主要从事交通能源自洽、环保与功能型道路建设、公路工程环境评价与节能减排、路面结构与材料性能测试，以及沥青与沥青混合料改性研究。",
+    "tags": [
+      "交通能源自洽",
+      "功能型道路",
+      "道路材料",
+      "节能减排"
+    ],
+    "photo": "images/members/mafeng.jpg",
+    "originalFilename": "mafeng.jpg",
+    "order": 10,
+    "example": false
+  },
+  {
+    "id": "faculty-fuzhen",
+    "category": "faculty",
+    "year": "",
+    "name": "傅珍 教授",
+    "role": "课题组负责人",
+    "title": "长安大学公路学院",
+    "summary": "主要从事功能及环保道路工程与材料、交通能源自洽、道路材料高性能化，以及绿色低碳道路基础设施研究。",
+    "tags": [
+      "环保道路材料",
+      "交能融合",
+      "低碳交通",
+      "功能型路面"
+    ],
+    "photo": "images/members/fuzheng.jpg",
+    "originalFilename": "fuzheng.jpg",
+    "order": 20,
+    "example": false
+  },
+  {
+    "id": "postdoc-shike",
+    "category": "postdoc",
+    "year": "2026",
+    "name": "史柯",
+    "role": "博士后 · 2026",
+    "title": "功能型路面材料方向",
+    "summary": "研究方向：硫磺改性沥青材料、抑烟沥青与功能型路面材料。",
+    "tags": [
+      "硫磺改性",
+      "抑烟沥青",
+      "功能路面"
+    ],
+    "photo": "images/members/shike.jpeg",
+    "originalFilename": "shike.jpeg",
+    "order": 10,
+    "example": false
+  },
+  {
+    "id": "example-student-2026",
+    "category": "student",
+    "year": "2026",
+    "name": "张三",
+    "role": "硕士研究生 · 2026级 · 示例",
+    "title": "研究方向（示例）",
+    "summary": "此卡片仅用于展示成员页面的排版方式，请替换为经过确认的真实成员信息、培养阶段和研究方向。",
+    "tags": [
+      "研究方向",
+      "培养阶段",
+      "示例信息"
+    ],
+    "photo": "",
+    "originalFilename": "",
+    "order": 10,
+    "example": true
+  },
+  {
+    "id": "example-student-2025",
+    "category": "student",
+    "year": "2025",
+    "name": "张三",
+    "role": "硕士研究生 · 2025级 · 示例",
+    "title": "研究方向（示例）",
+    "summary": "此卡片仅用于展示成员页面的排版方式，请替换为经过确认的真实成员信息、培养阶段和研究方向。",
+    "tags": [
+      "研究方向",
+      "培养阶段",
+      "示例信息"
+    ],
+    "photo": "",
+    "originalFilename": "",
+    "order": 10,
+    "example": true
+  },
+  {
+    "id": "example-student-2024",
+    "category": "student",
+    "year": "2024",
+    "name": "张三",
+    "role": "硕士研究生 · 2024级 · 示例",
+    "title": "研究方向（示例）",
+    "summary": "此卡片仅用于展示成员页面的排版方式，请替换为经过确认的真实成员信息、培养阶段和研究方向。",
+    "tags": [
+      "研究方向",
+      "培养阶段",
+      "示例信息"
+    ],
+    "photo": "",
+    "originalFilename": "",
+    "order": 10,
+    "example": true
+  },
+  {
+    "id": "example-alumni-2026",
+    "category": "alumni",
+    "year": "2026",
+    "name": "张三",
+    "role": "硕士毕业生 · 2026届 · 示例",
+    "title": "在组期间研究方向（示例）",
+    "summary": "此卡片仅用于展示毕业成员的排版方式，请替换为经过确认的真实成员信息、研究经历和毕业去向。",
+    "tags": [
+      "研究经历",
+      "毕业去向",
+      "示例信息"
+    ],
+    "photo": "",
+    "originalFilename": "",
+    "order": 10,
+    "example": true
+  },
+  {
+    "id": "example-alumni-2025",
+    "category": "alumni",
+    "year": "2025",
+    "name": "张三",
+    "role": "硕士毕业生 · 2025届 · 示例",
+    "title": "在组期间研究方向（示例）",
+    "summary": "此卡片仅用于展示毕业成员的排版方式，请替换为经过确认的真实成员信息、研究经历和毕业去向。",
+    "tags": [
+      "研究经历",
+      "毕业去向",
+      "示例信息"
+    ],
+    "photo": "",
+    "originalFilename": "",
+    "order": 10,
+    "example": true
+  },
+  {
+    "id": "example-alumni-2024",
+    "category": "alumni",
+    "year": "2024",
+    "name": "张三",
+    "role": "硕士毕业生 · 2024届 · 示例",
+    "title": "在组期间研究方向（示例）",
+    "summary": "此卡片仅用于展示毕业成员的排版方式，请替换为经过确认的真实成员信息、研究经历和毕业去向。",
+    "tags": [
+      "研究经历",
+      "毕业去向",
+      "示例信息"
+    ],
+    "photo": "",
+    "originalFilename": "",
+    "order": 10,
+    "example": true
+  }
+]

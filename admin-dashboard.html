@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>网站内容管理后台</title>
+    <link rel="stylesheet" href="CSS/achievement-manager.css">
+    <script src="JS/admin-dashboard.js" defer></script>
+</head>
+<body>
+    <main class="manager-shell">
+        <header class="manager-header">
+            <div>
+                <span class="manager-kicker">CONTENT ADMIN</span>
+                <h1>网站内容管理后台</h1>
+                <p>集中管理团队成员、科研成果和学术动态，保存后自动同步到公开网站。</p>
+            </div>
+            <div class="manager-header-actions">
+                <a class="manager-page-link" href="https://yoonacyw.github.io/road-engineering-research-group-website/" target="_blank" rel="noopener">打开公开网站</a>
+                <button class="manager-page-link manager-logout" type="button" data-admin-logout>安全退出</button>
+            </div>
+        </header>
+
+        <section class="dashboard-grid" aria-label="内容管理入口">
+            <a class="dashboard-card" href="members-manager.html">
+                <span>01</span>
+                <h2>团队成员</h2>
+                <p>上传成员照片，维护姓名、身份、研究方向、简介、标签和年份。</p>
+                <strong>进入管理 →</strong>
+            </a>
+            <a class="dashboard-card" href="achievement-manager.html">
+                <span>02</span>
+                <h2>科研成果</h2>
+                <p>上传并识别 PDF，修改成果题目、作者、年份、期刊、引文和 DOI。</p>
+                <strong>进入管理 →</strong>
+            </a>
+            <a class="dashboard-card" href="news-manager.html">
+                <span>03</span>
+                <h2>学术动态</h2>
+                <p>上传动态附件，维护日期、分类、标题、摘要和公开页面配图。</p>
+                <strong>进入管理 →</strong>
+            </a>
+        </section>
+    </main>
+</body>
+</html>

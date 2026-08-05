@@ -27,7 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!response.ok || !payload.ok) {
                 throw new Error(payload.message || "登录失败");
             }
-            window.location.replace("/achievement-manager.html");
+            window.location.replace("/admin-dashboard.html");
         } catch (error) {
             setStatus(error.message, "error");
         } finally {

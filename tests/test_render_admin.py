@@ -52,7 +52,7 @@ class DummyHandler:
     def records_for_response(self, records, path_field):
         return records
 
-    def send_json(self, payload, status):
+    def send_json(self, payload, status=None):
         self.response = (payload, status)
 
 
@@ -119,6 +119,9 @@ class RenderAdminTests(unittest.TestCase):
         news = json.loads((ROOT / "data" / "news.json").read_text(encoding="utf-8"))
         news_page = (ROOT / "news.html").read_text(encoding="utf-8")
         self.assertEqual(manager.render_news_page(news_page, news), news_page)
+        members = json.loads((ROOT / "data" / "members.json").read_text(encoding="utf-8"))
+        members_page = (ROOT / "members.html").read_text(encoding="utf-8")
+        self.assertEqual(manager.render_members_page(members_page, members), members_page)
 
     def test_git_data_api_builds_one_multi_file_commit(self) -> None:
         repository = ScriptedGitHubRepository(config(self.password_hash))
@@ -191,11 +194,109 @@ class RenderAdminTests(unittest.TestCase):
         )
         self.assertIn("Render 管理后台测试动态", committed_files["news.html"].decode("utf-8"))
 
+    def test_member_upload_and_three_content_edits_prepare_commits(self) -> None:
+        repository = FakeRepository(
+            {
+                "data/achievements.json": (ROOT / "data" / "achievements.json").read_bytes(),
+                "data/news.json": (ROOT / "data" / "news.json").read_bytes(),
+                "data/members.json": (ROOT / "data" / "members.json").read_bytes(),
+                "publications.html": (ROOT / "publications.html").read_bytes(),
+                "news.html": (ROOT / "news.html").read_bytes(),
+                "members.html": (ROOT / "members.html").read_bytes(),
+            }
+        )
+        handler = DummyHandler(repository)
+        previous_config = manager.CLOUD_CONFIG
+        manager.CLOUD_CONFIG = config(self.password_hash)
+        try:
+            manager.AchievementRequestHandler.save_new_member(
+                handler,
+                {
+                    "category": "student",
+                    "year": "2026",
+                    "name": "测试成员",
+                    "role": "硕士研究生 · 2026级",
+                    "title": "道路材料方向",
+                    "summary": "仅用于自动测试的成员简介。",
+                    "tags": "道路材料，功能路面",
+                    "order": "30",
+                },
+                ("member.png", b"\x89PNG\r\n\x1a\nunit-test"),
+            )
+            member_files = repository.commits[-1][0]
+            self.assertIn("data/members.json", member_files)
+            self.assertIn("members.html", member_files)
+            self.assertEqual(len([path for path in member_files if path.endswith(".png")]), 1)
+            self.assertIn("测试成员", member_files["members.html"].decode("utf-8"))
+
+            achievement = json.loads(repository.files["data/achievements.json"].decode("utf-8"))[0]
+            manager.AchievementRequestHandler.update_achievement(
+                handler,
+                str(achievement["id"]),
+                {
+                    "type": str(achievement["type"]),
+                    "year": str(achievement["year"]),
+                    "title": str(achievement["title"]) + "（编辑测试）",
+                    "authorLine": str(achievement.get("authorLine", "")),
+                    "authors": str(achievement.get("authors", "")),
+                    "journal": str(achievement.get("journal", "")),
+                    "citation": str(achievement.get("citation", "")),
+                    "doi": str(achievement.get("doi", "")),
+                },
+            )
+            self.assertIn("（编辑测试）", repository.commits[-1][0]["publications.html"].decode("utf-8"))
+
+            members = json.loads(repository.files["data/members.json"].decode("utf-8"))
+            created = next(item for item in members if item["name"] == "测试成员")
+            manager.AchievementRequestHandler.update_member(
+                handler,
+                str(created["id"]),
+                {
+                    "category": "student",
+                    "year": "2026",
+                    "name": "测试成员（已修改）",
+                    "role": "硕士研究生 · 2026级",
+                    "title": "道路材料方向",
+                    "summary": "修改后的成员简介。",
+                    "tags": "道路材料",
+                    "order": "30",
+                },
+                None,
+            )
+            self.assertIn("测试成员（已修改）", repository.commits[-1][0]["members.html"].decode("utf-8"))
+
+            manager.AchievementRequestHandler.save_new_news_cloud(
+                handler,
+                {
+                    "category": "meeting",
+                    "date": "2026-08-05",
+                    "title": "待修改动态",
+                    "summary": "修改前的动态摘要。",
+                },
+                "meeting.txt",
+                "2026年8月5日 组会".encode("utf-8"),
+            )
+            news = json.loads(repository.files["data/news.json"].decode("utf-8"))[-1]
+            manager.AchievementRequestHandler.update_news(
+                handler,
+                str(news["id"]),
+                {
+                    "category": "meeting",
+                    "date": "2026-08-06",
+                    "title": "已修改动态",
+                    "summary": "修改后的动态摘要。",
+                },
+            )
+            self.assertIn("已修改动态", repository.commits[-1][0]["news.html"].decode("utf-8"))
+        finally:
+            manager.CLOUD_CONFIG = previous_config
+
     def test_cloud_routes_require_login_and_hide_repository_files(self) -> None:
         repository = FakeRepository(
             {
                 "data/achievements.json": (ROOT / "data" / "achievements.json").read_bytes(),
                 "data/news.json": (ROOT / "data" / "news.json").read_bytes(),
+                "data/members.json": (ROOT / "data" / "members.json").read_bytes(),
             }
         )
         previous_config = manager.CLOUD_CONFIG
@@ -243,7 +344,18 @@ class RenderAdminTests(unittest.TestCase):
             )
             response = connection.getresponse()
             self.assertEqual(response.status, 200)
-            self.assertIn("成果附件管理器", response.read().decode("utf-8"))
+            self.assertIn("科研成果管理", response.read().decode("utf-8"))
+
+            connection.request("GET", "/admin-dashboard.html", headers={"Cookie": cookie})
+            response = connection.getresponse()
+            self.assertEqual(response.status, 200)
+            self.assertIn("网站内容管理后台", response.read().decode("utf-8"))
+
+            connection.request("GET", "/api/members", headers={"Cookie": cookie})
+            response = connection.getresponse()
+            self.assertEqual(response.status, 200)
+            member_payload = json.loads(response.read().decode("utf-8"))
+            self.assertGreaterEqual(len(member_payload["records"]), 3)
 
             connection.request("GET", "/README.md", headers={"Cookie": cookie})
             response = connection.getresponse()

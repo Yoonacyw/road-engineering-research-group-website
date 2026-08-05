@@ -29,7 +29,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote, urlparse
+from urllib.parse import parse_qs, quote, urlparse
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
@@ -66,6 +66,9 @@ PUBLICATIONS_FILE = ROOT / "publications.html"
 NEWS_DATA_FILE = ROOT / "data" / "news.json"
 NEWS_FILE_ROOT = ROOT / "files" / "news"
 NEWS_PAGE_FILE = ROOT / "news.html"
+MEMBER_DATA_FILE = ROOT / "data" / "members.json"
+MEMBER_PHOTO_ROOT = ROOT / "images" / "members" / "uploads"
+MEMBERS_PAGE_FILE = ROOT / "members.html"
 ACHIEVEMENT_AUTO_START_MARKER = (
     "<!-- ===== 自动成果记录：由 data/achievements.json 同步 ===== -->"
 )
@@ -76,6 +79,10 @@ NEWS_AUTO_START_MARKER = (
     "<!-- ===== 自动学术动态：由 data/news.json 同步 ===== -->"
 )
 NEWS_AUTO_END_MARKER = "<!-- ===== 自动学术动态：同步到这里结束 ===== -->"
+MEMBER_AUTO_START_MARKER = (
+    "<!-- ===== 自动成员目录：由 data/members.json 同步 ===== -->"
+)
+MEMBER_AUTO_END_MARKER = "<!-- ===== 自动成员目录：同步到这里结束 ===== -->"
 MAX_UPLOAD_BYTES = 80 * 1024 * 1024
 VALID_TYPES = {
     "project",
@@ -116,6 +123,14 @@ NEWS_ALLOWED_SUFFIXES = {
     ".webp",
 }
 NEWS_IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
+VALID_MEMBER_CATEGORIES = {"faculty", "postdoc", "student", "alumni"}
+MEMBER_CATEGORY_LABELS = {
+    "faculty": "教师团队",
+    "postdoc": "博士后",
+    "student": "在校学生",
+    "alumni": "毕业成员",
+}
+MEMBER_IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
 REVIEW_FIELDS = (
     "type",
     "year",
@@ -142,11 +157,15 @@ CLOUD_REPOSITORY: GitHubRepository | None = None
 LOGIN_RATE_LIMITER = LoginRateLimiter()
 CLOUD_ALLOWED_STATIC_FILES = {
     "/admin-login.html",
+    "/admin-dashboard.html",
     "/achievement-manager.html",
+    "/members-manager.html",
     "/news-manager.html",
     "/CSS/achievement-manager.css",
     "/JS/admin-login.js",
+    "/JS/admin-dashboard.js",
     "/JS/achievement-manager.js",
+    "/JS/members-manager.js",
     "/JS/news-manager.js",
 }
 
@@ -155,10 +174,13 @@ def ensure_storage() -> None:
     DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
     PDF_ROOT.mkdir(parents=True, exist_ok=True)
     NEWS_FILE_ROOT.mkdir(parents=True, exist_ok=True)
+    MEMBER_PHOTO_ROOT.mkdir(parents=True, exist_ok=True)
     if not DATA_FILE.exists():
         DATA_FILE.write_text("[]\n", encoding="utf-8")
     if not NEWS_DATA_FILE.exists():
         NEWS_DATA_FILE.write_text("[]\n", encoding="utf-8")
+    if not MEMBER_DATA_FILE.exists():
+        MEMBER_DATA_FILE.write_text("[]\n", encoding="utf-8")
 
 
 def load_achievements() -> list[dict[str, Any]]:
@@ -201,6 +223,246 @@ def save_news(records: list[dict[str, Any]]) -> None:
         encoding="utf-8",
     )
     temporary.replace(NEWS_DATA_FILE)
+
+
+def load_members() -> list[dict[str, Any]]:
+    ensure_storage()
+    try:
+        data = json.loads(MEMBER_DATA_FILE.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as exc:
+        raise ValueError("data/members.json 无法读取或格式不正确") from exc
+    if not isinstance(data, list):
+        raise ValueError("data/members.json 顶层必须是数组")
+    return data
+
+
+def save_members(records: list[dict[str, Any]]) -> None:
+    ensure_storage()
+    temporary = MEMBER_DATA_FILE.with_suffix(".json.tmp")
+    temporary.write_text(
+        json.dumps(records, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    temporary.replace(MEMBER_DATA_FILE)
+
+
+def member_sort_key(record: dict[str, Any]) -> tuple[int, str, str]:
+    try:
+        order = int(record.get("order", 9999))
+    except (TypeError, ValueError):
+        order = 9999
+    return order, str(record.get("name", "")), str(record.get("id", ""))
+
+
+def member_card_html(record: dict[str, Any], indent: str) -> str:
+    classes = "member-card unified-member-card"
+    if bool(record.get("example")):
+        classes += " example-member-card"
+    photo = str(record.get("photo", "")).strip()
+    name = html.escape(str(record.get("name", "")))
+    role = html.escape(str(record.get("role", "")))
+    title = html.escape(str(record.get("title", "")))
+    summary = html.escape(str(record.get("summary", "")))
+    record_id = html.escape(str(record.get("id", "")), quote=True)
+    if photo:
+        photo_markup = (
+            f'<div class="member-photo-wrap"><img class="member-photo" '
+            f'src="{html.escape(photo, quote=True)}" alt="{name}"></div>'
+        )
+    else:
+        photo_markup = '<div class="member-photo-wrap is-missing"></div>'
+    summary_class = "member-description"
+    if bool(record.get("example")):
+        summary_class += " example-description"
+    raw_tags = record.get("tags", [])
+    tags = raw_tags if isinstance(raw_tags, list) else []
+    tag_markup = "".join(
+        f"<span>{html.escape(str(tag))}</span>"
+        for tag in tags
+        if str(tag).strip()
+    )
+    return "\n".join(
+        [
+            f'{indent}<article class="{classes}" data-member-id="{record_id}">',
+            f"{indent}    {photo_markup}",
+            f'{indent}    <div class="member-detail">',
+            f'{indent}        <span class="member-role">{role}</span>',
+            f"{indent}        <h3>{name}</h3>",
+            f'{indent}        <p class="member-title">{title}</p>',
+            f'{indent}        <p class="{summary_class}">{summary}</p>',
+            f'{indent}        <div class="tag-list">{tag_markup}</div>',
+            f"{indent}    </div>",
+            f"{indent}</article>",
+        ]
+    )
+
+
+def member_simple_section_html(
+    section_id: str,
+    eyebrow: str,
+    title: str,
+    description: str,
+    records: list[dict[str, Any]],
+) -> str:
+    indent = " " * 16
+    card_indent = indent + " " * 8
+    cards = "\n\n".join(
+        member_card_html(record, card_indent)
+        for record in sorted(records, key=member_sort_key)
+    )
+    return "\n".join(
+        [
+            f'{indent}<section class="members-content-section" id="{section_id}">',
+            f'{indent}    <div class="members-section-heading">',
+            f"{indent}        <div>",
+            f'{indent}            <span class="eyebrow">{eyebrow}</span>',
+            f"{indent}            <h2>{title}</h2>",
+            f"{indent}        </div>",
+            f"{indent}        <p>{description}</p>",
+            f"{indent}    </div>",
+            f'{indent}    <div class="member-grid supervisor-grid">',
+            cards,
+            f"{indent}    </div>",
+            f"{indent}</section>",
+        ]
+    )
+
+
+def member_year_section_html(
+    category: str,
+    section_id: str,
+    eyebrow: str,
+    title: str,
+    description: str,
+    records: list[dict[str, Any]],
+) -> str:
+    indent = " " * 16
+    directory_id = "current-student-directory" if category == "student" else "alumni-directory"
+    year_suffix = "级" if category == "student" else "届"
+    filter_label = "入学年份" if category == "student" else "毕业年份"
+    empty_text = "暂无在校学生信息。" if category == "student" else "暂无毕业成员信息。"
+    years = sorted(
+        {str(record.get("year", "")).strip() for record in records if str(record.get("year", "")).strip()},
+        reverse=True,
+    )
+    buttons = [
+        f'{indent}        <button class="year-filter-button is-active" type="button" data-year-filter="all" aria-pressed="true">全部</button>'
+    ]
+    for year in years:
+        safe_year = html.escape(year, quote=True)
+        buttons.append(
+            f'{indent}        <button class="year-filter-button" type="button" data-year-filter="{safe_year}" aria-pressed="false">{html.escape(year)}{year_suffix}</button>'
+        )
+    groups = []
+    for year in years:
+        safe_year = html.escape(year, quote=True)
+        year_records = [
+            record for record in records if str(record.get("year", "")).strip() == year
+        ]
+        cards = "\n\n".join(
+            member_card_html(record, indent + " " * 12)
+            for record in sorted(year_records, key=member_sort_key)
+        )
+        groups.append(
+            "\n".join(
+                [
+                    f'{indent}        <section class="member-year-group" id="{category}-year-{safe_year}" data-year-group="{safe_year}">',
+                    f'{indent}            <div class="member-year-heading">',
+                    f'{indent}                <h3 class="year-heading-title"><span class="year-number">{html.escape(year)}</span><span class="year-unit">{year_suffix}</span></h3>',
+                    f'{indent}                <span class="member-year-count" data-year-count>{len(year_records)} 人</span>',
+                    f"{indent}            </div>",
+                    f'{indent}            <div class="member-grid year-member-grid">',
+                    cards,
+                    f"{indent}            </div>",
+                    f"{indent}        </section>",
+                ]
+            )
+        )
+    return "\n".join(
+        [
+            f'{indent}<section class="members-content-section" id="{section_id}">',
+            f'{indent}    <div class="members-section-heading">',
+            f"{indent}        <div>",
+            f'{indent}            <span class="eyebrow">{eyebrow}</span>',
+            f"{indent}            <h2>{title}</h2>",
+            f"{indent}        </div>",
+            f"{indent}        <p>{description}</p>",
+            f"{indent}    </div>",
+            f'{indent}    <div class="year-filter" data-filter-for="{directory_id}" aria-label="按{filter_label}筛选{title}">',
+            f'{indent}        <span class="year-filter-label">{filter_label}</span>',
+            *buttons,
+            f"{indent}    </div>",
+            f'{indent}    <div id="{directory_id}" data-member-directory>',
+            *groups,
+            f'{indent}        <div class="directory-empty" hidden>{empty_text}</div>',
+            f"{indent}    </div>",
+            f"{indent}</section>",
+        ]
+    )
+
+
+def render_members_page(source: str, records: list[dict[str, Any]]) -> str:
+    start = source.find(MEMBER_AUTO_START_MARKER)
+    end = source.find(MEMBER_AUTO_END_MARKER)
+    if start < 0 or end < 0 or end <= start:
+        raise ValueError("members.html 中缺少自动成员目录标记")
+    grouped = {
+        category: [
+            record for record in records if str(record.get("category", "")) == category
+        ]
+        for category in VALID_MEMBER_CATEGORIES
+    }
+    content = "\n\n".join(
+        [
+            '            <div class="members-content">',
+            member_simple_section_html(
+                "faculty",
+                "Faculty",
+                "教师团队",
+                "负责研究方向凝练、科研项目组织、研究生培养与学术合作。",
+                grouped["faculty"],
+            ),
+            member_simple_section_html(
+                "postdocs",
+                "Postdoctoral Researchers",
+                "博士后",
+                "围绕重点研究方向开展独立研究、项目协同与学术交流。",
+                grouped["postdoc"],
+            ),
+            member_year_section_html(
+                "student",
+                "students",
+                "Current Students",
+                "在校学生",
+                "按入学年份组织博士、硕士与本科科研成员，便于查询培养阶段和研究方向。",
+                grouped["student"],
+            ),
+            member_year_section_html(
+                "alumni",
+                "alumni",
+                "Alumni",
+                "毕业成员",
+                "按毕业年份记录成员在课题组的研究经历与后续发展。",
+                grouped["alumni"],
+            ),
+            "            </div>",
+        ]
+    )
+    return (
+        source[: start + len(MEMBER_AUTO_START_MARKER)]
+        + "\n"
+        + content
+        + "\n            "
+        + source[end:]
+    )
+
+
+def sync_members_to_page(records: list[dict[str, Any]]) -> None:
+    if not MEMBERS_PAGE_FILE.exists():
+        raise ValueError("找不到 members.html")
+    source = MEMBERS_PAGE_FILE.read_text(encoding="utf-8")
+    updated = render_members_page(source, records)
+    MEMBERS_PAGE_FILE.write_text(updated, encoding="utf-8")
 
 
 def achievement_html(record: dict[str, Any]) -> str:
@@ -389,6 +651,9 @@ def insert_achievement_into_publications(
 
 
 def news_date_label(record: dict[str, Any]) -> str:
+    display_label = str(record.get("displayLabel", "")).strip()
+    if display_label:
+        return display_label
     news_type = NEWS_TYPE_LABELS.get(
         str(record.get("category", "other")),
         NEWS_TYPE_LABELS["other"],
@@ -414,7 +679,7 @@ def news_html(record: dict[str, Any]) -> str:
     original_filename = str(record.get("originalFilename", "附件")).strip()
     image = str(record.get("image", "")).strip()
     image_src = image or "images/news/news-placeholder.svg"
-    image_alt = (
+    image_alt = str(record.get("imageAlt", "")).strip() or (
         f"{str(record.get('title', '')).strip()}相关图片"
         if image
         else f"{str(record.get('title', '')).strip()}动态图片待更新"
@@ -441,6 +706,13 @@ def news_html(record: dict[str, Any]) -> str:
             f'href="{html.escape(attachment, quote=True)}" '
             'target="_blank" rel="noopener noreferrer">'
             f"查看附件：{html.escape(original_filename)}</a>"
+        )
+    link_href = str(record.get("linkHref", "")).strip()
+    link_text = str(record.get("linkText", "")).strip()
+    if link_href and link_text:
+        lines.append(
+            f'{inner}<a class="text-link" href="{html.escape(link_href, quote=True)}">'
+            f"{html.escape(link_text)}</a>"
         )
     lines.append(f"{indent}</article>")
     return "\n".join(lines)
@@ -2231,8 +2503,114 @@ def open_manager_page(url: str) -> None:
     print(f"请手动在浏览器中打开：{url}")
 
 
+def validated_member_fields(fields: dict[str, str]) -> dict[str, Any]:
+    category = fields.get("category", "").strip()
+    if category not in VALID_MEMBER_CATEGORIES:
+        raise ValueError("成员分类不正确")
+    name = normalize_metadata(fields.get("name", ""))
+    role = normalize_metadata(fields.get("role", ""))
+    title = normalize_metadata(fields.get("title", ""))
+    summary = normalize_metadata(fields.get("summary", ""))
+    year = fields.get("year", "").strip()
+    if category in {"student", "alumni"} and not re.fullmatch(r"(?:19|20)\d{2}", year):
+        raise ValueError("在校学生或毕业成员必须填写四位年份")
+    if year and not re.fullmatch(r"(?:19|20)\d{2}", year):
+        raise ValueError("年份必须是 1900 至 2099 之间的四位数字")
+    if not name:
+        raise ValueError("成员姓名不能为空")
+    if not summary:
+        raise ValueError("成员简介不能为空")
+    if len(name) > 80:
+        raise ValueError("成员姓名不能超过 80 个字符")
+    if len(role) > 120 or len(title) > 160:
+        raise ValueError("成员身份或研究方向过长")
+    if len(summary) > 1200:
+        raise ValueError("成员简介不能超过 1200 个字符")
+    tags = [
+        normalize_metadata(item)
+        for item in re.split(r"[，,、;；\n]+", fields.get("tags", ""))
+        if normalize_metadata(item)
+    ][:8]
+    try:
+        order = int(fields.get("order", "9999") or "9999")
+    except ValueError as exc:
+        raise ValueError("排序值必须是整数") from exc
+    return {
+        "category": category,
+        "year": year,
+        "name": name,
+        "role": role,
+        "title": title,
+        "summary": summary,
+        "tags": tags,
+        "order": max(0, min(order, 9999)),
+        "example": fields.get("example", "").lower() in {"1", "true", "yes", "on"},
+    }
+
+
+def validate_member_photo(filename: str, file_bytes: bytes) -> tuple[str, str]:
+    safe_filename = Path(filename).name
+    suffix = Path(safe_filename).suffix.lower()
+    if suffix not in MEMBER_IMAGE_SUFFIXES:
+        raise ValueError("成员照片仅支持 JPG、PNG 或 WEBP")
+    if not file_bytes or len(file_bytes) > 12 * 1024 * 1024:
+        raise ValueError("成员照片大小必须在 12MB 以内")
+    signatures = {
+        ".jpg": file_bytes.startswith(b"\xff\xd8\xff"),
+        ".jpeg": file_bytes.startswith(b"\xff\xd8\xff"),
+        ".png": file_bytes.startswith(b"\x89PNG\r\n\x1a\n"),
+        ".webp": file_bytes.startswith(b"RIFF") and file_bytes[8:12] == b"WEBP",
+    }
+    if not signatures.get(suffix, False):
+        raise ValueError("成员照片内容与文件扩展名不匹配")
+    mime_type = mimetypes.guess_type(safe_filename)[0] or "application/octet-stream"
+    return suffix, mime_type
+
+
+def validated_achievement_edit_fields(fields: dict[str, str]) -> dict[str, str]:
+    achievement_type = fields.get("type", "paper").strip()
+    if achievement_type not in VALID_TYPES:
+        raise ValueError("成果类型不正确")
+    year = fields.get("year", "").strip()
+    if not re.fullmatch(r"(?:19|20)\d{2}", year):
+        raise ValueError("请输入有效的成果年份")
+    title = normalize_metadata(fields.get("title", ""))
+    if not title:
+        raise ValueError("成果题目不能为空")
+    return {
+        "type": achievement_type,
+        "year": year,
+        "title": title,
+        "authorLine": normalize_metadata(fields.get("authorLine", "")),
+        "authors": normalize_metadata(fields.get("authors", "")),
+        "journal": normalize_metadata(fields.get("journal", "")),
+        "citation": normalize_metadata(fields.get("citation", "")),
+        "doi": normalize_metadata(fields.get("doi", "")),
+    }
+
+
+def validated_news_edit_fields(fields: dict[str, str]) -> dict[str, str]:
+    category = fields.get("category", "other").strip()
+    if category not in VALID_NEWS_TYPES:
+        raise ValueError("动态类型不正确")
+    raw_date = fields.get("date", "").strip()
+    try:
+        event_date = datetime.strptime(raw_date, "%Y-%m-%d")
+    except ValueError as exc:
+        raise ValueError("请输入有效的动态日期") from exc
+    if not 1900 <= event_date.year <= 2100:
+        raise ValueError("动态日期年份应在 1900 至 2100 之间")
+    title = normalize_metadata(fields.get("title", ""))
+    summary = normalize_metadata(fields.get("summary", ""))
+    if not title or not summary:
+        raise ValueError("动态标题和摘要不能为空")
+    if len(title) > 240 or len(summary) > 1200:
+        raise ValueError("动态标题或摘要超过允许长度")
+    return {"category": category, "date": raw_date, "title": title, "summary": summary}
+
+
 class AchievementRequestHandler(SimpleHTTPRequestHandler):
-    server_version = "ResearchGroupContentManager/3.0"
+    server_version = "ResearchGroupContentManager/4.0"
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, directory=str(ROOT), **kwargs)
@@ -2242,12 +2620,14 @@ class AchievementRequestHandler(SimpleHTTPRequestHandler):
 
     def end_headers(self) -> None:
         if CLOUD_CONFIG is not None:
+            public_site = urlparse(CLOUD_CONFIG.public_site_url)
+            public_origin = f"{public_site.scheme}://{public_site.netloc}"
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("X-Frame-Options", "DENY")
             self.send_header("Referrer-Policy", "same-origin")
             self.send_header(
                 "Content-Security-Policy",
-                "default-src 'self'; img-src 'self' data:; "
+                f"default-src 'self'; img-src 'self' data: blob: {public_origin}; "
                 "style-src 'self'; script-src 'self'; connect-src 'self'; "
                 "base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
             )
@@ -2389,7 +2769,7 @@ class AchievementRequestHandler(SimpleHTTPRequestHandler):
                 return
             if path in {"/", "/admin"}:
                 self.redirect(
-                    "/achievement-manager.html"
+                    "/admin-dashboard.html"
                     if self.is_authenticated()
                     else "/admin-login.html"
                 )
@@ -2407,7 +2787,7 @@ class AchievementRequestHandler(SimpleHTTPRequestHandler):
                 return
             if path == "/admin-login.html":
                 if self.is_authenticated():
-                    self.redirect("/achievement-manager.html")
+                    self.redirect("/admin-dashboard.html")
                     return
                 super().do_GET()
                 return
@@ -2461,6 +2841,22 @@ class AchievementRequestHandler(SimpleHTTPRequestHandler):
                     HTTPStatus.INTERNAL_SERVER_ERROR,
                 )
             return
+        if path == "/api/members":
+            try:
+                records = (
+                    self.cloud_repository().read_json_list("data/members.json")
+                    if CLOUD_CONFIG is not None
+                    else load_members()
+                )
+                self.send_json(
+                    {
+                        "ok": True,
+                        "records": self.records_for_response(records, "photo"),
+                    }
+                )
+            except (ValueError, GitHubError) as exc:
+                self.send_api_error(str(exc), HTTPStatus.INTERNAL_SERVER_ERROR)
+            return
         super().do_GET()
 
     def do_POST(self) -> None:
@@ -2481,28 +2877,74 @@ class AchievementRequestHandler(SimpleHTTPRequestHandler):
                     return
             fields, files = parse_multipart(self)
             file_item = files.get("file")
-            if not file_item:
-                raise ValueError("请选择附件")
-            filename, file_bytes = file_item
 
             if path == "/api/analyze":
+                if not file_item:
+                    raise ValueError("请选择 PDF 附件")
+                filename, file_bytes = file_item
                 result = analyze_pdf(file_bytes, filename, strict=False)
                 self.send_json({"ok": True, "result": result})
                 return
 
             if path == "/api/achievements":
+                if not file_item:
+                    raise ValueError("请选择 PDF 附件")
+                filename, file_bytes = file_item
                 self.save_new_achievement(fields, filename, file_bytes)
                 return
 
             if path == "/api/news/analyze":
+                if not file_item:
+                    raise ValueError("请选择学术动态附件")
+                filename, file_bytes = file_item
                 result = analyze_news_attachment(file_bytes, filename)
                 self.send_json({"ok": True, "result": result})
                 return
 
             if path == "/api/news":
+                if not file_item:
+                    raise ValueError("请选择学术动态附件")
+                filename, file_bytes = file_item
                 self.save_new_news(fields, filename, file_bytes)
                 return
 
+            if path == "/api/members":
+                self.save_new_member(fields, file_item)
+                return
+
+            self.send_api_error("接口不存在", HTTPStatus.NOT_FOUND)
+        except (ValueError, GitHubError) as exc:
+            self.send_api_error(str(exc))
+        except Exception as exc:
+            print(f"未处理错误：{exc!r}")
+            self.send_api_error(
+                "处理失败，请检查终端中的错误信息",
+                HTTPStatus.INTERNAL_SERVER_ERROR,
+            )
+
+    def do_PUT(self) -> None:
+        path = urlparse(self.path).path
+        try:
+            if CLOUD_CONFIG is not None:
+                if not self.is_authenticated():
+                    self.send_api_error("请先登录管理员后台", HTTPStatus.UNAUTHORIZED)
+                    return
+                if not self.same_origin_request():
+                    self.send_api_error("请求来源校验失败", HTTPStatus.FORBIDDEN)
+                    return
+            fields, files = parse_multipart(self)
+            record_id = fields.get("id", "").strip()
+            if not record_id:
+                raise ValueError("缺少要修改的记录编号")
+            if path == "/api/achievements":
+                self.update_achievement(record_id, fields)
+                return
+            if path == "/api/news":
+                self.update_news(record_id, fields)
+                return
+            if path == "/api/members":
+                self.update_member(record_id, fields, files.get("file"))
+                return
             self.send_api_error("接口不存在", HTTPStatus.NOT_FOUND)
         except (ValueError, GitHubError) as exc:
             self.send_api_error(str(exc))
@@ -2852,6 +3294,270 @@ class AchievementRequestHandler(SimpleHTTPRequestHandler):
             HTTPStatus.CREATED,
         )
 
+    def save_new_member(
+        self,
+        fields: dict[str, str],
+        file_item: tuple[str, bytes] | None,
+    ) -> None:
+        if not file_item:
+            raise ValueError("新增团队成员时请上传照片")
+        original_filename, photo_bytes = file_item
+        suffix, mime_type = validate_member_photo(original_filename, photo_bytes)
+        values = validated_member_fields(fields)
+        record_id = f"member-{uuid.uuid4().hex[:12]}"
+        relative_photo = f"images/members/uploads/{record_id}{suffix}"
+        record = {
+            "id": record_id,
+            **values,
+            "photo": relative_photo,
+            "originalFilename": Path(original_filename).name,
+            "mimeType": mime_type,
+            "addedAt": datetime.now().astimezone().isoformat(timespec="seconds"),
+        }
+        if CLOUD_CONFIG is not None:
+            repository = self.cloud_repository()
+            with CONTENT_WRITE_LOCK:
+                records = repository.read_json_list("data/members.json")
+                updated_records = [*records, record]
+                page_source = repository.read_file("members.html").decode("utf-8")
+                updated_page = render_members_page(page_source, updated_records)
+                commit_sha = repository.commit_files(
+                    {
+                        relative_photo: photo_bytes,
+                        "data/members.json": (
+                            json.dumps(updated_records, ensure_ascii=False, indent=2) + "\n"
+                        ).encode("utf-8"),
+                        "members.html": updated_page.encode("utf-8"),
+                    },
+                    f"管理员新增团队成员：{values['name'][:40]}",
+                )
+            response_record = self.records_for_response([record], "photo")[0]
+            self.send_json(
+                {
+                    "ok": True,
+                    "message": "团队成员已提交到 GitHub，公开网站正在自动更新",
+                    "record": response_record,
+                    "commit": commit_sha,
+                },
+                HTTPStatus.CREATED,
+            )
+            return
+
+        photo_path = ROOT / relative_photo
+        with CONTENT_WRITE_LOCK:
+            original_records = load_members()
+            photo_path.parent.mkdir(parents=True, exist_ok=True)
+            photo_path.write_bytes(photo_bytes)
+            try:
+                updated_records = [*original_records, record]
+                save_members(updated_records)
+                sync_members_to_page(updated_records)
+            except Exception:
+                photo_path.unlink(missing_ok=True)
+                save_members(original_records)
+                sync_members_to_page(original_records)
+                raise
+        self.send_json(
+            {"ok": True, "message": "团队成员及照片已保存", "record": record},
+            HTTPStatus.CREATED,
+        )
+
+    def update_member(
+        self,
+        record_id: str,
+        fields: dict[str, str],
+        file_item: tuple[str, bytes] | None,
+    ) -> None:
+        values = validated_member_fields(fields)
+        new_photo: tuple[str, bytes, str, str] | None = None
+        if file_item:
+            filename, photo_bytes = file_item
+            suffix, mime_type = validate_member_photo(filename, photo_bytes)
+            digest = hashlib.sha256(photo_bytes).hexdigest()[:10]
+            relative_photo = f"images/members/uploads/{record_id}-{digest}{suffix}"
+            new_photo = (relative_photo, photo_bytes, Path(filename).name, mime_type)
+
+        def changed(records: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+            index = next(
+                (i for i, item in enumerate(records) if str(item.get("id", "")) == record_id),
+                -1,
+            )
+            if index < 0:
+                raise ValueError("找不到要修改的团队成员")
+            record = dict(records[index])
+            record.update(values)
+            record["editedAt"] = datetime.now().astimezone().isoformat(timespec="seconds")
+            if new_photo:
+                record.update(
+                    {
+                        "photo": new_photo[0],
+                        "originalFilename": new_photo[2],
+                        "mimeType": new_photo[3],
+                    }
+                )
+            updated = list(records)
+            updated[index] = record
+            return updated, record
+
+        if CLOUD_CONFIG is not None:
+            repository = self.cloud_repository()
+            with CONTENT_WRITE_LOCK:
+                records = repository.read_json_list("data/members.json")
+                updated_records, record = changed(records)
+                page_source = repository.read_file("members.html").decode("utf-8")
+                files = {
+                    "data/members.json": (
+                        json.dumps(updated_records, ensure_ascii=False, indent=2) + "\n"
+                    ).encode("utf-8"),
+                    "members.html": render_members_page(page_source, updated_records).encode("utf-8"),
+                }
+                if new_photo:
+                    files[new_photo[0]] = new_photo[1]
+                commit_sha = repository.commit_files(
+                    files,
+                    f"管理员修改团队成员：{values['name'][:40]}",
+                )
+            response_record = self.records_for_response([record], "photo")[0]
+            self.send_json(
+                {
+                    "ok": True,
+                    "message": "团队成员信息已更新，公开网站正在自动更新",
+                    "record": response_record,
+                    "commit": commit_sha,
+                }
+            )
+            return
+
+        with CONTENT_WRITE_LOCK:
+            original_records = load_members()
+            updated_records, record = changed(original_records)
+            photo_path = ROOT / new_photo[0] if new_photo else None
+            if photo_path and new_photo:
+                photo_path.parent.mkdir(parents=True, exist_ok=True)
+                photo_path.write_bytes(new_photo[1])
+            try:
+                save_members(updated_records)
+                sync_members_to_page(updated_records)
+            except Exception:
+                if photo_path:
+                    photo_path.unlink(missing_ok=True)
+                save_members(original_records)
+                sync_members_to_page(original_records)
+                raise
+        self.send_json({"ok": True, "message": "团队成员信息已更新", "record": record})
+
+    def update_achievement(self, record_id: str, fields: dict[str, str]) -> None:
+        values = validated_achievement_edit_fields(fields)
+
+        def changed(records: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+            index = next(
+                (i for i, item in enumerate(records) if str(item.get("id", "")) == record_id),
+                -1,
+            )
+            if index < 0:
+                raise ValueError("找不到要修改的成果")
+            record = dict(records[index])
+            record.update(values)
+            record["editedAt"] = datetime.now().astimezone().isoformat(timespec="seconds")
+            updated = list(records)
+            updated[index] = record
+            return updated, record
+
+        if CLOUD_CONFIG is not None:
+            repository = self.cloud_repository()
+            with CONTENT_WRITE_LOCK:
+                records = repository.read_json_list("data/achievements.json")
+                updated_records, record = changed(records)
+                page_source = repository.read_file("publications.html").decode("utf-8")
+                commit_sha = repository.commit_files(
+                    {
+                        "data/achievements.json": (
+                            json.dumps(updated_records, ensure_ascii=False, indent=2) + "\n"
+                        ).encode("utf-8"),
+                        "publications.html": render_achievements_page(
+                            page_source, updated_records
+                        ).encode("utf-8"),
+                    },
+                    f"管理员修改成果：{values['title'][:60]}",
+                )
+            response_record = self.records_for_response([record], "pdf")[0]
+            self.send_json(
+                {
+                    "ok": True,
+                    "message": "成果信息已更新，公开网站正在自动更新",
+                    "record": response_record,
+                    "commit": commit_sha,
+                }
+            )
+            return
+        with CONTENT_WRITE_LOCK:
+            original_records = load_achievements()
+            updated_records, record = changed(original_records)
+            try:
+                save_achievements(updated_records)
+                sync_achievements_to_publications(updated_records)
+            except Exception:
+                save_achievements(original_records)
+                sync_achievements_to_publications(original_records)
+                raise
+        self.send_json({"ok": True, "message": "成果信息已更新", "record": record})
+
+    def update_news(self, record_id: str, fields: dict[str, str]) -> None:
+        values = validated_news_edit_fields(fields)
+
+        def changed(records: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+            index = next(
+                (i for i, item in enumerate(records) if str(item.get("id", "")) == record_id),
+                -1,
+            )
+            if index < 0:
+                raise ValueError("找不到要修改的学术动态")
+            record = dict(records[index])
+            record.update(values)
+            record.pop("displayLabel", None)
+            record.pop("imageAlt", None)
+            record["editedAt"] = datetime.now().astimezone().isoformat(timespec="seconds")
+            updated = list(records)
+            updated[index] = record
+            return updated, record
+
+        if CLOUD_CONFIG is not None:
+            repository = self.cloud_repository()
+            with CONTENT_WRITE_LOCK:
+                records = repository.read_json_list("data/news.json")
+                updated_records, record = changed(records)
+                page_source = repository.read_file("news.html").decode("utf-8")
+                commit_sha = repository.commit_files(
+                    {
+                        "data/news.json": (
+                            json.dumps(updated_records, ensure_ascii=False, indent=2) + "\n"
+                        ).encode("utf-8"),
+                        "news.html": render_news_page(page_source, updated_records).encode("utf-8"),
+                    },
+                    f"管理员修改学术动态：{values['title'][:60]}",
+                )
+            response_record = self.records_for_response([record], "attachment")[0]
+            self.send_json(
+                {
+                    "ok": True,
+                    "message": "学术动态已更新，公开网站正在自动更新",
+                    "record": response_record,
+                    "commit": commit_sha,
+                }
+            )
+            return
+        with CONTENT_WRITE_LOCK:
+            original_records = load_news()
+            updated_records, record = changed(original_records)
+            try:
+                save_news(updated_records)
+                sync_news_to_page(updated_records)
+            except Exception:
+                save_news(original_records)
+                sync_news_to_page(original_records)
+                raise
+        self.send_json({"ok": True, "message": "学术动态已更新", "record": record})
+
 
 def main() -> None:
     global CLOUD_CONFIG, CLOUD_REPOSITORY
@@ -2926,7 +3632,7 @@ def main() -> None:
         (host, port),
         AchievementRequestHandler,
     )
-    manager_url = f"http://127.0.0.1:{port}/achievement-manager.html"
+    manager_url = f"http://127.0.0.1:{port}/admin-dashboard.html"
     print("网站内容附件管理器已启动：" if not args.cloud else "Render 管理员后台已启动：")
     print(manager_url)
     if not args.cloud:

@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", function () {
             )
             : [];
 
-        const sideYearLinks = sideYearNav
+        let sideYearLinks = sideYearNav
             ? Array.from(
                 sideYearNav.querySelectorAll("[data-side-year]")
             )
@@ -64,6 +64,22 @@ document.addEventListener("DOMContentLoaded", function () {
                 group.hidden = true;
             }
         });
+
+        /* 根据后台数据重建左侧年份导航，支持新增任意年份。 */
+        if (sideYearNav) {
+            const prefix = directoryId === "current-student-directory"
+                ? "student-year-"
+                : "alumni-year-";
+            const suffix = directoryId === "current-student-directory"
+                ? "级"
+                : "届";
+            sideYearNav.innerHTML = availableYears.map(function (year) {
+                return '<a href="#' + prefix + year + '" data-side-year="' + year + '">' + year + suffix + '</a>';
+            }).join("");
+            sideYearLinks = Array.from(
+                sideYearNav.querySelectorAll("[data-side-year]")
+            );
+        }
 
         /*
          * 隐藏没有成员的年份按钮

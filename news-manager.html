@@ -13,11 +13,13 @@
         <header class="manager-header">
             <div>
                 <span class="manager-kicker">NEWS MANAGER</span>
-                <h1>学术动态管理器</h1>
-                <p>上传活动附件后提取可识别的日期、标题和正文摘要；发布前请管理员逐项核对。</p>
+                <h1>学术动态管理</h1>
+                <p>上传活动附件后识别并发布，也可以修改已经发布的日期、标题、分类和摘要。</p>
             </div>
             <div class="manager-header-actions">
-                <a class="manager-page-link" href="achievement-manager.html">管理科研成果</a>
+                <a class="manager-page-link" href="admin-dashboard.html">管理首页</a>
+                <a class="manager-page-link" href="members-manager.html">团队成员</a>
+                <a class="manager-page-link" href="achievement-manager.html">科研成果</a>
                 <a class="manager-page-link" href="https://yoonacyw.github.io/road-engineering-research-group-website/news.html" target="_blank" rel="noopener">打开动态页面</a>
                 <button class="manager-page-link manager-logout" type="button" data-admin-logout hidden>安全退出</button>
             </div>
@@ -51,6 +53,7 @@
             </div>
 
             <form id="news-form">
+                <input name="id" type="hidden">
                 <div class="form-grid">
                     <label>
                         <span>动态类型</span>
@@ -88,6 +91,7 @@
 
                 <div class="form-actions">
                     <button class="save-button" type="submit">确认并发布动态</button>
+                    <button class="secondary-button" type="button" data-cancel-edit hidden>取消修改</button>
                     <span data-selected-file></span>
                 </div>
             </form>
@@ -97,8 +101,8 @@
             <div class="section-heading">
                 <span>03</span>
                 <div>
-                    <h2>已通过管理器发布的动态</h2>
-                    <p>新动态按日期倒序出现在公开页面；网站原有动态卡片保持不变。</p>
+                    <h2>全部学术动态</h2>
+                    <p>点击“修改信息”可更新日期、分类、标题和摘要；原附件保持不变。</p>
                 </div>
             </div>
             <div class="saved-records" data-saved-records>
