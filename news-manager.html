@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>学术动态管理器</title>
+    <link rel="stylesheet" href="CSS/achievement-manager.css">
+    <script src="JS/news-manager.js" defer></script>
+</head>
+<body>
+    <main class="manager-shell">
+        <header class="manager-header">
+            <div>
+                <span class="manager-kicker">LOCAL NEWS MANAGER</span>
+                <h1>学术动态管理器</h1>
+                <p>上传活动附件后提取可识别的日期、标题和正文摘要；发布前请管理员逐项核对。</p>
+            </div>
+            <div class="manager-header-actions">
+                <a class="manager-page-link" href="achievement-manager.html">管理科研成果</a>
+                <a class="manager-page-link" href="news.html" target="_blank" rel="noopener">打开动态页面</a>
+            </div>
+        </header>
+
+        <section class="manager-card upload-card">
+            <div class="section-heading">
+                <span>01</span>
+                <div>
+                    <h2>上传并识别动态附件</h2>
+                    <p>支持 PDF、DOCX、TXT、Markdown、JPG、PNG 和 WEBP；图片可直接作为动态配图。</p>
+                </div>
+            </div>
+
+            <label class="file-drop" for="news-file">
+                <input id="news-file" name="file" type="file" accept=".pdf,.docx,.txt,.md,.jpg,.jpeg,.png,.webp,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown,image/jpeg,image/png,image/webp">
+                <strong>点击选择学术动态附件</strong>
+                <span>单个文件最大 80MB</span>
+            </label>
+
+            <p class="manager-status" data-manager-status aria-live="polite">等待选择文件</p>
+        </section>
+
+        <section class="manager-card metadata-card" data-metadata-panel hidden>
+            <div class="section-heading">
+                <span>02</span>
+                <div>
+                    <h2>核对动态信息</h2>
+                    <p>识别结果只是草稿；页面只会发布管理员确认后的内容。</p>
+                </div>
+            </div>
+
+            <form id="news-form">
+                <div class="form-grid">
+                    <label>
+                        <span>动态类型</span>
+                        <select name="category" required>
+                            <option value="meeting">组会</option>
+                            <option value="conference">学术会议</option>
+                            <option value="lecture">学术报告</option>
+                            <option value="project">项目进展</option>
+                            <option value="team">团队活动</option>
+                            <option value="other">其他学术动态</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        <span>发生日期</span>
+                        <input name="date" type="date" min="1900-01-01" max="2100-12-31" required>
+                    </label>
+
+                    <label class="form-field-wide">
+                        <span>动态标题</span>
+                        <textarea name="title" rows="2" maxlength="240" required></textarea>
+                    </label>
+
+                    <label class="form-field-wide">
+                        <span>动态摘要</span>
+                        <textarea name="summary" rows="5" maxlength="1200" required placeholder="请根据附件核对活动时间、地点、人员和主要内容。"></textarea>
+                    </label>
+                </div>
+
+                <details class="recognition-preview">
+                    <summary>查看附件文字识别预览</summary>
+                    <p data-recognition-note></p>
+                    <pre data-text-preview></pre>
+                </details>
+
+                <div class="form-actions">
+                    <button class="save-button" type="submit">确认并发布动态</button>
+                    <span data-selected-file></span>
+                </div>
+            </form>
+        </section>
+
+        <section class="manager-card">
+            <div class="section-heading">
+                <span>03</span>
+                <div>
+                    <h2>已通过管理器发布的动态</h2>
+                    <p>新动态按日期倒序出现在公开页面；网站原有动态卡片保持不变。</p>
+                </div>
+            </div>
+            <div class="saved-records" data-saved-records>
+                <p class="empty-records">正在读取……</p>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

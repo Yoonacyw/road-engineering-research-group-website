@@ -1,0 +1,6 @@
+.idea/
+.venv/
+tmp/
+_site/
+__pycache__/
+*.py[cod]

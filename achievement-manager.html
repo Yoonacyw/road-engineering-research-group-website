@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>成果附件管理器</title>
+    <link rel="stylesheet" href="CSS/achievement-manager.css">
+    <script src="JS/achievement-manager.js" defer></script>
+</head>
+<body>
+    <main class="manager-shell">
+        <header class="manager-header">
+            <div>
+                <span class="manager-kicker">LOCAL ACHIEVEMENT MANAGER</span>
+                <h1>成果附件管理器</h1>
+                <p>选择 PDF 后自动提取可识别的题目、作者、年份和 DOI；保存前请人工核对。</p>
+            </div>
+            <div class="manager-header-actions">
+                <a class="manager-page-link" href="news-manager.html">管理学术动态</a>
+                <a class="manager-page-link" href="publications.html" target="_blank" rel="noopener">打开成果页面</a>
+            </div>
+        </header>
+
+        <section class="manager-card upload-card">
+            <div class="section-heading">
+                <span>01</span>
+                <div>
+                    <h2>上传并识别 PDF</h2>
+                    <p>PDF 只会保存到当前网站项目，不会上传到互联网。</p>
+                </div>
+            </div>
+
+            <label class="file-drop" for="achievement-file">
+                <input id="achievement-file" name="file" type="file" accept="application/pdf,.pdf">
+                <strong>点击选择成果 PDF</strong>
+                <span>单个文件最大 80MB</span>
+            </label>
+
+            <p class="manager-status" data-manager-status aria-live="polite">等待选择文件</p>
+        </section>
+
+        <section class="manager-card metadata-card" data-metadata-panel hidden>
+            <div class="section-heading">
+                <span>02</span>
+                <div>
+                    <h2>核对成果信息</h2>
+                    <p>识别结果可能受 PDF 排版影响，保存前可以直接修改。</p>
+                </div>
+            </div>
+
+            <form id="achievement-form">
+                <div class="form-grid">
+                    <label>
+                        <span>成果类型</span>
+                        <select name="type" required>
+                            <option value="paper">学术论文</option>
+                            <option value="project">科研与教改项目</option>
+                            <option value="intellectual-property">专利与软件著作权</option>
+                            <option value="award">竞赛与科研奖励</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        <span>成果年份</span>
+                        <input name="year" type="number" min="1900" max="2100" required>
+                    </label>
+
+                    <label class="form-field-wide">
+                        <span>成果题目</span>
+                        <textarea name="title" rows="2" required></textarea>
+                    </label>
+
+                    <label class="form-field-wide">
+                        <span>题目下方主要作者（前3位）</span>
+                        <input name="authorLine" type="text" placeholder="例如：Dong, Wenhao; Ma, Feng; Fu, Zhen">
+                    </label>
+
+                    <label class="form-field-wide">
+                        <span>完整作者（全部作者）</span>
+                        <textarea name="authors" rows="2" placeholder="统一格式：姓, 名; 姓, 名"></textarea>
+                    </label>
+
+                    <label>
+                        <span>期刊或来源</span>
+                        <input name="journal" type="text">
+                    </label>
+
+                    <label>
+                        <span>卷期页码或文章编号</span>
+                        <input name="citation" type="text">
+                    </label>
+
+                    <label class="form-field-wide">
+                        <span>DOI</span>
+                        <input name="doi" type="text" placeholder="例如：10.1016/j.example.2026.123456">
+                    </label>
+                </div>
+
+                <details class="recognition-preview">
+                    <summary>查看 PDF 文字识别预览</summary>
+                    <pre data-text-preview></pre>
+                </details>
+
+                <div class="form-actions">
+                    <button class="save-button" type="submit">确认并保存成果</button>
+                    <span data-selected-file></span>
+                </div>
+            </form>
+        </section>
+
+        <section class="manager-card">
+            <div class="section-heading">
+                <span>03</span>
+                <div>
+                    <h2>已通过管理器添加的成果</h2>
+                    <p>保存后将自动出现在公开成果页面，并带有浏览和下载按钮。</p>
+                </div>
+            </div>
+            <div class="saved-records" data-saved-records>
+                <p class="empty-records">正在读取……</p>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
