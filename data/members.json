@@ -187,5 +187,22 @@
     "addedAt": "2026-08-05T03:33:09+00:00",
     "affiliation": "公路学院",
     "editedAt": "2026-08-05T06:31:44+00:00"
+  },
+  {
+    "id": "member-e1aab9231c5f",
+    "category": "student",
+    "year": "2025",
+    "name": "李明睿",
+    "role": "硕士研究生 2025级",
+    "affiliation": "长安大学公路学院",
+    "title": "交能融合",
+    "summary": "111",
+    "tags": [],
+    "order": 100,
+    "example": false,
+    "photo": "images/members/uploads/member-e1aab9231c5f.png",
+    "originalFilename": "屏幕截图 2026-11-23 132925.png",
+    "mimeType": "image/png",
+    "addedAt": "2026-12-08T16:48:23+08:00"
   }
 ]
