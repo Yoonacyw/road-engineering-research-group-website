@@ -42,10 +42,10 @@
   },
   {
     "id": "postdoc-shike",
-    "category": "postdoc",
+    "category": "faculty",
     "year": "2026",
     "name": "史柯",
-    "role": "博士后 · 2026",
+    "role": "讲师 · 2026",
     "title": "功能型路面材料方向",
     "summary": "研究方向：硫磺改性沥青材料、抑烟沥青与功能型路面材料。",
     "tags": [
@@ -56,43 +56,48 @@
     "photo": "images/members/shike.jpeg",
     "originalFilename": "shike.jpeg",
     "order": 10,
-    "example": false
+    "example": false,
+    "affiliation": "",
+    "editedAt": "2026-12-10T16:42:56+08:00"
   },
   {
     "id": "example-student-2026",
     "category": "student",
-    "year": "2026",
-    "name": "张三",
-    "role": "硕士研究生 · 2026级 · 示例",
-    "title": "研究方向（示例）",
-    "summary": "此卡片仅用于展示成员页面的排版方式，请替换为经过确认的真实成员信息、培养阶段和研究方向。",
+    "year": "2025",
+    "name": "盛函驰",
+    "role": "硕士研究生 · 2025级",
+    "title": "病害识别、道路养护",
+    "summary": "111",
     "tags": [
       "研究方向",
       "培养阶段",
       "示例信息"
     ],
-    "photo": "",
-    "originalFilename": "",
+    "photo": "images/members/uploads/example-student-2026-8b44e722d8.png",
+    "originalFilename": "屏幕截图 2026-12-09 224410.png",
     "order": 10,
-    "example": true
+    "example": false,
+    "affiliation": "",
+    "editedAt": "2026-12-10T16:48:45+08:00",
+    "mimeType": "image/png"
   },
   {
     "id": "example-student-2025",
     "category": "student",
     "year": "2025",
-    "name": "张三",
-    "role": "硕士研究生 · 2025级 · 示例",
-    "title": "研究方向（示例）",
-    "summary": "此卡片仅用于展示成员页面的排版方式，请替换为经过确认的真实成员信息、培养阶段和研究方向。",
+    "name": "焦浩哲",
+    "role": "硕士研究生 · 2025级",
+    "title": "岩土",
+    "summary": "111",
     "tags": [
-      "研究方向",
-      "培养阶段",
-      "示例信息"
+      "1"
     ],
     "photo": "",
     "originalFilename": "",
     "order": 10,
-    "example": true
+    "example": false,
+    "affiliation": "长安大学公路学院",
+    "editedAt": "2026-12-10T16:50:24+08:00"
   },
   {
     "id": "example-student-2024",
