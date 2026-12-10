@@ -16,8 +16,9 @@
     ],
     "photo": "images/members/mafeng.jpg",
     "originalFilename": "mafeng.jpg",
-    "order": 10,
-    "example": false
+    "order": 1,
+    "example": false,
+    "editedAt": "2026-12-10T17:23:22+08:00"
   },
   {
     "id": "faculty-fuzhen",
@@ -36,9 +37,9 @@
     ],
     "photo": "images/members/fuzheng.jpg",
     "originalFilename": "fuzheng.jpg",
-    "order": 20,
+    "order": 2,
     "example": false,
-    "editedAt": "2026-08-05T06:28:05+00:00"
+    "editedAt": "2026-12-10T17:23:25+08:00"
   },
   {
     "id": "postdoc-shike",
@@ -55,10 +56,10 @@
     ],
     "photo": "images/members/shike.jpeg",
     "originalFilename": "shike.jpeg",
-    "order": 10,
+    "order": 3,
     "example": false,
     "affiliation": "",
-    "editedAt": "2026-12-10T17:22:10+08:00"
+    "editedAt": "2026-12-10T17:23:28+08:00"
   },
   {
     "id": "example-student-2026",
