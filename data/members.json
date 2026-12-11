@@ -93,12 +93,13 @@
     "tags": [
       "1"
     ],
-    "photo": "",
-    "originalFilename": "",
+    "photo": "images/members/uploads/example-student-2025-acb29388c0.png",
+    "originalFilename": "空白图.png",
     "order": 10,
     "example": false,
     "affiliation": "长安大学公路学院",
-    "editedAt": "2026-12-10T16:50:24+08:00"
+    "editedAt": "2026-12-11T15:21:09+08:00",
+    "mimeType": "image/png"
   },
   {
     "id": "example-student-2024",
@@ -111,12 +112,12 @@
     "tags": [
       "111"
     ],
-    "photo": "images/members/uploads/example-student-2024-91bfb00ed8.png",
-    "originalFilename": "屏幕截图 2026-12-10 150415.png",
+    "photo": "images/members/uploads/example-student-2024-acb29388c0.png",
+    "originalFilename": "空白图.png",
     "order": 2,
     "example": false,
     "affiliation": "长安大学公路学院",
-    "editedAt": "2026-12-10T17:26:25+08:00",
+    "editedAt": "2026-12-11T15:21:16+08:00",
     "mimeType": "image/png"
   },
   {
@@ -188,12 +189,12 @@
     ],
     "order": 20,
     "example": false,
-    "photo": "images/members/uploads/member-1cec6e2ab3a4.jpg",
-    "originalFilename": "1f3198648999afd276ac31a95f9430db..jpg",
-    "mimeType": "image/jpeg",
+    "photo": "images/members/uploads/member-1cec6e2ab3a4-acb29388c0.png",
+    "originalFilename": "空白图.png",
+    "mimeType": "image/png",
     "addedAt": "2026-08-05T03:33:09+00:00",
     "affiliation": "公路学院",
-    "editedAt": "2026-08-05T06:31:44+00:00"
+    "editedAt": "2026-12-11T15:21:31+08:00"
   },
   {
     "id": "member-e1aab9231c5f",
@@ -207,9 +208,10 @@
     "tags": [],
     "order": 100,
     "example": false,
-    "photo": "images/members/uploads/member-e1aab9231c5f.png",
-    "originalFilename": "屏幕截图 2026-11-23 132925.png",
+    "photo": "images/members/uploads/member-e1aab9231c5f-acb29388c0.png",
+    "originalFilename": "空白图.png",
     "mimeType": "image/png",
-    "addedAt": "2026-12-08T16:48:23+08:00"
+    "addedAt": "2026-12-08T16:48:23+08:00",
+    "editedAt": "2026-12-11T15:21:24+08:00"
   }
 ]
