@@ -69,7 +69,7 @@ code { padding: 2px 7px; color: var(--navy-800); background: #e6eff3; border-rad
 .hero-kicker, .eyebrow, .micro-label { display: inline-block; color: var(--cyan-500); font-size: 11px; font-weight: 800; letter-spacing: .19em; text-transform: uppercase; }
 .hero-kicker { margin-bottom: 22px; padding-left: 42px; color: var(--cyan-300); }
 .hero-kicker::before { content: ""; width: 28px; height: 1px; position: absolute; margin: 9px 0 0 -42px; background: currentColor; }
-.hero h1 { max-width: 750px; color: #fff; font-family: Georgia, "Noto Serif SC", "Songti SC", serif; font-size: clamp(46px, 7.5vw, 92px); font-weight: 600; letter-spacing: -.045em; line-height: 1.07; }
+.hero h1 { max-width: 750px; color: #fff; font-family: Georgia, "FangSong", "STFangsong", "仿宋", "FangSong_GB2312", "Noto Serif SC", serif; font-size: clamp(46px, 7.5vw, 92px); font-weight: 600; letter-spacing: -.045em; line-height: 1.07; }
 .hero h1 em, .join-hero h1 em { color: var(--cyan-300); font-style: normal; }
 .hero-content > p { max-width: 670px; margin: 28px 0 32px; color: rgba(255,255,255,.76); font-size: clamp(16px, 2vw, 19px); line-height: 1.9; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -92,7 +92,7 @@ code { padding: 2px 7px; color: var(--navy-800); background: #e6eff3; border-rad
 .section { width: min(var(--container), calc(100% - 48px)); margin: clamp(76px, 9vw, 120px) auto; }
 .section-heading { margin-bottom: 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 480px); align-items: end; gap: 48px; }
 .section-heading.compact { margin-bottom: 28px; }
-.section-heading h2, .story-copy h2 { margin-top: 10px; color: var(--navy-900); font-family: Georgia, "Noto Serif SC", "Songti SC", serif; font-size: clamp(32px, 4.5vw, 52px); font-weight: 600; letter-spacing: -.025em; }
+.section-heading h2, .story-copy h2 { margin-top: 10px; color: var(--navy-900); font-family: Georgia, "FangSong", "STFangsong", "仿宋", "FangSong_GB2312", "Noto Serif SC", serif; font-size: clamp(32px, 4.5vw, 52px); font-weight: 600; letter-spacing: -.025em; }
 .section-heading.compact h2 { font-size: clamp(28px, 3.5vw, 40px); }
 .section-heading > p { margin: 0; padding-left: 28px; border-left: 1px solid var(--line-strong); font-size: 15px; }
 .eyebrow { position: relative; padding-left: 34px; color: var(--blue-600); }
@@ -105,10 +105,10 @@ code { padding: 2px 7px; color: var(--navy-800); background: #e6eff3; border-rad
 .story-image img { width: 100%; min-height: 440px; height: 100%; object-fit: cover; }
 .story-image figcaption { position: absolute; z-index: 3; right: 0; bottom: 0; left: 0; padding: 20px 24px; display: flex; justify-content: space-between; color: rgba(255,255,255,.85); background: linear-gradient(transparent, rgba(4,17,31,.95)); font-size: 11px; font-weight: 700; letter-spacing: .08em; }
 .story-image figcaption span { color: var(--cyan-300); }
-.story-copy h3 { margin: 12px 0 22px; color: var(--navy-900); font-family: Georgia, "Noto Serif SC", "Songti SC", serif; font-size: clamp(28px, 3.5vw, 42px); font-weight: 600; }
+.story-copy h3 { margin: 12px 0 22px; color: var(--navy-900); font-family: Georgia, "FangSong", "STFangsong", "仿宋", "FangSong_GB2312", "Noto Serif SC", serif; font-size: clamp(28px, 3.5vw, 42px); font-weight: 600; }
 .story-copy > p { font-size: 15px; }
 .text-link { display: inline-flex; gap: 12px; color: var(--navy-800); border-bottom: 1px solid var(--cyan-500); font-size: 13px; font-weight: 800; }
-.quote-line { margin: 28px 0; padding: 18px 22px; color: var(--navy-800); background: var(--surface-blue); border-left: 3px solid var(--cyan-500); font-family: Georgia, "Noto Serif SC", serif; font-size: 18px; }
+.quote-line { margin: 28px 0; padding: 18px 22px; color: var(--navy-800); background: var(--surface-blue); border-left: 3px solid var(--cyan-500); font-family: Georgia, "FangSong", "STFangsong", "仿宋", "FangSong_GB2312", "Noto Serif SC", serif; font-size: 18px; }
 
 .research-showcase { padding: clamp(45px, 6vw, 76px); background: var(--surface-soft); border-radius: var(--radius-lg); }
 .research-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -131,7 +131,7 @@ code { padding: 2px 7px; color: var(--navy-800); background: #e6eff3; border-rad
 .visual-statement { position: relative; min-height: 430px; padding: clamp(48px, 7vw, 82px); display: flex; align-items: center; color: #fff; background: linear-gradient(100deg, rgba(4,17,31,.97), rgba(7,27,47,.82)), url("../images/campus/campus-night.jpg") center/cover; border-radius: var(--radius-lg); overflow: hidden; }
 .visual-statement::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(116,231,238,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(116,231,238,.08) 1px, transparent 1px); background-size: 54px 54px; }
 .visual-copy { position: relative; z-index: 2; }
-.visual-copy h2 { margin: 14px 0 18px; color: #fff; font-family: Georgia, "Noto Serif SC", serif; font-size: clamp(40px, 6vw, 68px); font-weight: 600; line-height: 1.15; }
+.visual-copy h2 { margin: 14px 0 18px; color: #fff; font-family: Georgia, "FangSong", "STFangsong", "仿宋", "FangSong_GB2312", "Noto Serif SC", serif; font-size: clamp(40px, 6vw, 68px); font-weight: 600; line-height: 1.15; }
 .visual-copy p { color: rgba(255,255,255,.68); letter-spacing: .06em; }
 .visual-orbit { position: absolute; right: 2%; width: 420px; height: 420px; border: 1px solid rgba(116,231,238,.3); border-radius: 50%; }
 .visual-orbit::before, .visual-orbit::after { content: ""; position: absolute; border: 1px solid rgba(116,231,238,.18); border-radius: 50%; }
@@ -148,7 +148,7 @@ code { padding: 2px 7px; color: var(--navy-800); background: #e6eff3; border-rad
 .page-header { position: relative; min-height: 390px; padding: 75px max(24px, calc((100vw - var(--container)) / 2)); display: flex; align-items: center; color: #fff; background-color: var(--navy-900); background-size: cover; background-position: center; overflow: hidden; }
 .page-header::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(4,17,31,.97), rgba(7,27,47,.78) 58%, rgba(7,27,47,.34)), linear-gradient(rgba(32,199,217,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(32,199,217,.06) 1px, transparent 1px); background-size: auto, 56px 56px, 56px 56px; }
 .page-header > div { position: relative; z-index: 2; max-width: 760px; }
-.page-header h1 { color: #fff; font-family: Georgia, "Noto Serif SC", serif; font-size: clamp(46px, 6vw, 72px); font-weight: 600; letter-spacing: -.035em; }
+.page-header h1 { color: #fff; font-family: Georgia, "FangSong", "STFangsong", "仿宋", "FangSong_GB2312", "Noto Serif SC", serif; font-size: clamp(46px, 6vw, 72px); font-weight: 600; letter-spacing: -.035em; }
 .page-header p { max-width: 650px; margin-top: 18px; color: rgba(255,255,255,.72); font-size: 17px; }
 .about-header { background-image: url("../images/campus/campus-library.jpg"); }
 .research-header { background-image: url("../images/campus/campus-night.jpg"); }
@@ -197,7 +197,7 @@ code { padding: 2px 7px; color: var(--navy-800); background: #e6eff3; border-rad
 .member-photo-wrap.is-missing .member-photo { display: none; }
 .member-detail { min-width: 0; }
 .member-role, .achievement-type { padding: 4px 9px; display: inline-flex; color: var(--navy-800); background: #e4f7f8; border: 1px solid #c7ebed; border-radius: 4px; font-size: 10px; font-weight: 800; }
-.member-detail h3 { margin: 13px 0 4px; color: var(--navy-900); font-family: Georgia, "Noto Serif SC", serif; font-size: 27px; }
+.member-detail h3 { margin: 13px 0 4px; color: var(--navy-900); font-family: Georgia, "FangSong", "STFangsong", "仿宋", "FangSong_GB2312", "Noto Serif SC", serif; font-size: 27px; }
 .member-title, .member-affiliation { color: var(--blue-600); font-size: 12px; font-weight: 700; }
 .member-detail p { font-size: 13px; }
 .placeholder-panel { padding: 42px; background: repeating-linear-gradient(-45deg, #f7fafb, #f7fafb 10px, #f2f7f8 10px, #f2f7f8 20px); border: 1px dashed var(--line-strong); border-radius: var(--radius-md); text-align: center; }
@@ -225,7 +225,7 @@ code { padding: 2px 7px; color: var(--navy-800); background: #e6eff3; border-rad
 .featured-news-image { min-height: 460px; margin: 0; }
 .featured-news-image img { width: 100%; height: 100%; object-fit: cover; }
 .featured-news-copy { padding: clamp(35px, 5vw, 62px); display: flex; flex-direction: column; justify-content: center; }
-.featured-news-copy h2 { margin: 14px 0 18px; color: #fff; font-family: Georgia, "Noto Serif SC", serif; font-size: clamp(31px, 4vw, 44px); font-weight: 600; }
+.featured-news-copy h2 { margin: 14px 0 18px; color: #fff; font-family: Georgia, "FangSong", "STFangsong", "仿宋", "FangSong_GB2312", "Noto Serif SC", serif; font-size: clamp(31px, 4vw, 44px); font-weight: 600; }
 .featured-news-copy p { color: rgba(255,255,255,.67); font-size: 14px; }
 .featured-news-copy .tag-list span { color: var(--cyan-300); background: rgba(32,199,217,.08); border-color: rgba(116,231,238,.23); }
 .news-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
@@ -238,13 +238,13 @@ code { padding: 2px 7px; color: var(--navy-800); background: #e6eff3; border-rad
 
 .join-hero { min-height: 620px; padding: 85px max(24px, calc((100vw - var(--container)) / 2)); display: flex; align-items: center; color: #fff; background: linear-gradient(90deg, rgba(4,17,31,.97), rgba(7,27,47,.74) 58%, rgba(7,27,47,.3)), url("../images/campus/campus-join.jpg") center/cover; }
 .join-hero-content { max-width: 790px; }
-.join-hero h1 { color: #fff; font-family: Georgia, "Noto Serif SC", serif; font-size: clamp(46px, 6.3vw, 76px); font-weight: 600; letter-spacing: -.035em; }
+.join-hero h1 { color: #fff; font-family: Georgia, "FangSong", "STFangsong", "仿宋", "FangSong_GB2312", "Noto Serif SC", serif; font-size: clamp(46px, 6.3vw, 76px); font-weight: 600; letter-spacing: -.035em; }
 .join-hero p { max-width: 650px; margin: 24px 0 30px; color: rgba(255,255,255,.74); font-size: 17px; }
 .recruitment-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
 .recruitment-grid article { min-height: 390px; padding: 34px; color: var(--ink-900); background: #fff; border: 1px solid var(--line); border-radius: var(--radius-md); }
 .recruitment-grid article.highlight { color: #fff; background: var(--navy-900); border-color: var(--navy-900); transform: translateY(-12px); box-shadow: var(--shadow-md); }
 .recruitment-type { color: var(--cyan-500); font-size: 9px; font-weight: 800; letter-spacing: .16em; }
-.recruitment-grid h3 { margin: 35px 0 14px; font-family: Georgia, "Noto Serif SC", serif; font-size: 28px; }
+.recruitment-grid h3 { margin: 35px 0 14px; font-family: Georgia, "FangSong", "STFangsong", "仿宋", "FangSong_GB2312", "Noto Serif SC", serif; font-size: 28px; }
 .recruitment-grid p { font-size: 14px; }
 .recruitment-grid .highlight p { color: rgba(255,255,255,.67); }
 .recruitment-grid ul { margin: 28px 0 0; padding: 20px 0 0; border-top: 1px solid var(--line); list-style: none; }
@@ -255,7 +255,7 @@ code { padding: 2px 7px; color: var(--navy-800); background: #e6eff3; border-rad
 .growth-section { padding: clamp(42px, 6vw, 70px); color: #fff; background: var(--navy-900); border-radius: var(--radius-lg); }
 .growth-section .section-heading h2 { color: #fff; }
 .application-panel { width: min(var(--container), calc(100% - 48px)); margin: 100px auto; padding: clamp(38px, 6vw, 70px); display: grid; grid-template-columns: 1fr .75fr; gap: 60px; color: #fff; background: linear-gradient(120deg, var(--navy-900), var(--navy-800)); border-radius: var(--radius-lg); }
-.application-panel h2 { margin: 12px 0 18px; color: #fff; font-family: Georgia, "Noto Serif SC", serif; font-size: clamp(31px,4vw,48px); }
+.application-panel h2 { margin: 12px 0 18px; color: #fff; font-family: Georgia, "FangSong", "STFangsong", "仿宋", "FangSong_GB2312", "Noto Serif SC", serif; font-size: clamp(31px,4vw,48px); }
 .application-panel p { color: rgba(255,255,255,.66); }
 .application-contact { padding-left: 42px; display: flex; flex-direction: column; justify-content: center; border-left: 1px solid rgba(255,255,255,.2); }
 .application-contact small { color: var(--cyan-300); font-size: 9px; font-weight: 800; letter-spacing: .16em; }
@@ -263,7 +263,7 @@ code { padding: 2px 7px; color: var(--navy-800); background: #e6eff3; border-rad
 .application-contact span { color: rgba(255,255,255,.58); font-size: 11px; }
 
 .contact-main { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(40px,7vw,90px); align-items: center; }
-.contact-lead h2 { margin: 13px 0 22px; color: var(--navy-900); font-family: Georgia, "Noto Serif SC", serif; font-size: clamp(34px,4.5vw,54px); }
+.contact-lead h2 { margin: 13px 0 22px; color: var(--navy-900); font-family: Georgia, "FangSong", "STFangsong", "仿宋", "FangSong_GB2312", "Noto Serif SC", serif; font-size: clamp(34px,4.5vw,54px); }
 .contact-card { padding: 34px; background: var(--surface-soft); border: 1px solid var(--line); border-radius: var(--radius-md); }
 .contact-list { display: grid; }
 .contact-row { min-height: 72px; padding: 14px 0; display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: 20px; border-bottom: 1px solid var(--line); }
@@ -272,12 +272,12 @@ code { padding: 2px 7px; color: var(--navy-800); background: #e6eff3; border-rad
 .contact-row strong { color: var(--navy-900); font-size: 14px; }
 .contact-row a { color: var(--blue-600); border-bottom: 1px solid var(--cyan-500); }
 .contact-visual { width: min(var(--container), calc(100% - 48px)); min-height: 360px; margin: 90px auto; padding: clamp(40px,6vw,70px); display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; color: #fff; background: linear-gradient(90deg, rgba(4,17,31,.96), rgba(7,27,47,.52)), url("../images/campus/campus-night.jpg") center/cover; border-radius: var(--radius-lg); }
-.contact-visual h2 { max-width: 760px; margin-top: 13px; color: #fff; font-family: Georgia, "Noto Serif SC", serif; font-size: clamp(34px,5vw,58px); }
+.contact-visual h2 { max-width: 760px; margin-top: 13px; color: #fff; font-family: Georgia, "FangSong", "STFangsong", "仿宋", "FangSong_GB2312", "Noto Serif SC", serif; font-size: clamp(34px,5vw,58px); }
 .coordinate { color: var(--cyan-300); font-size: 10px; font-weight: 800; letter-spacing: .15em; white-space: nowrap; }
 
 .cta-section { width: min(var(--container), calc(100% - 48px)); margin: clamp(75px,9vw,110px) auto; padding: clamp(40px,6vw,70px); display: flex; align-items: center; justify-content: space-between; gap: 45px; color: #fff; background: linear-gradient(115deg, rgba(4,17,31,.98), rgba(7,27,47,.84)), url("../images/campus/campus-join.jpg") center/cover; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); }
 .cta-section > div { max-width: 760px; }
-.cta-section h2 { margin: 12px 0; color: #fff; font-family: Georgia, "Noto Serif SC", serif; font-size: clamp(30px,4.3vw,50px); font-weight: 600; }
+.cta-section h2 { margin: 12px 0; color: #fff; font-family: Georgia, "FangSong", "STFangsong", "仿宋", "FangSong_GB2312", "Noto Serif SC", serif; font-size: clamp(30px,4.3vw,50px); font-weight: 600; }
 .cta-section p { margin: 0; color: rgba(255,255,255,.67); }
 .cta-section .btn { flex: 0 0 auto; }
 .footer { padding: 38px max(24px, calc((100vw - var(--container)) / 2)); color: #fff; background: var(--navy-950); border-top: 1px solid rgba(116,231,238,.2); }
@@ -1646,7 +1646,7 @@ p,
     margin-top: 5px;
     margin-bottom: 0;
     color: var(--navy-900);
-    font-family: Georgia, "Noto Serif SC", "Songti SC", serif;
+    font-family: Georgia, "FangSong", "STFangsong", "仿宋", "FangSong_GB2312", "Noto Serif SC", serif;
     font-size: 34px;
     font-weight: 600;
     line-height: 1.3;

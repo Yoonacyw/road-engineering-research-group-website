@@ -133,9 +133,12 @@ center 54% / cover no-repeat;
 
     font-family:
 Georgia,
-"Noto Serif SC",
-"Source Han Serif SC",
-serif;
+        "FangSong",
+        "STFangsong",
+        "仿宋",
+        "FangSong_GB2312",
+        "Noto Serif SC",
+        serif;
 
     font-size: clamp(38px, 3.7vw, 54px);
     font-weight: 600;

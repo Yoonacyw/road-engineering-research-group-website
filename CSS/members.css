@@ -219,8 +219,11 @@
     color: var(--members-navy);
     font-family:
         Georgia,
+        "FangSong",
+        "STFangsong",
+        "仿宋",
+        "FangSong_GB2312",
         "Noto Serif SC",
-        "Source Han Serif SC",
         serif;
     font-size: clamp(31px, 3.3vw, 44px);
     font-weight: 600;
@@ -499,8 +502,11 @@ h3.year-heading-title {
     color: var(--members-navy);
     font-family:
         Georgia,
+        "FangSong",
+        "STFangsong",
+        "仿宋",
+        "FangSong_GB2312",
         "Noto Serif SC",
-        "Source Han Serif SC",
         serif;
     font-size: clamp(27px, 2.7vw, 35px);
     font-weight: 600;

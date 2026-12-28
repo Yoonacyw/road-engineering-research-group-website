@@ -93,8 +93,11 @@
     color: var(--output-navy);
     font-family:
         Georgia,
+        "FangSong",
+        "STFangsong",
+        "仿宋",
+        "FangSong_GB2312",
         "Noto Serif SC",
-        "Source Han Serif SC",
         serif;
     font-size: clamp(37px, 4.5vw, 56px);
     font-weight: 600;
