@@ -213,5 +213,22 @@
     "mimeType": "image/png",
     "addedAt": "2026-12-08T16:48:23+08:00",
     "editedAt": "2026-12-11T15:21:24+08:00"
+  },
+  {
+    "id": "member-fc6bf86c9ca5",
+    "category": "student",
+    "year": "2025",
+    "name": "唐瑭",
+    "role": "博士研究生 · 2026级",
+    "affiliation": "长安大学公路学院",
+    "title": "",
+    "summary": "111",
+    "tags": [],
+    "order": 100,
+    "example": false,
+    "photo": "images/members/uploads/member-fc6bf86c9ca5.png",
+    "originalFilename": "空白图.png",
+    "mimeType": "image/png",
+    "addedAt": "2026-12-28T14:21:15+08:00"
   }
 ]
