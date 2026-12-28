@@ -343,7 +343,7 @@
     "category": "student",
     "year": "2024",
     "name": "段霖波",
-    "role": "硕士研究生 2024级",
+    "role": "硕士研究生 · 2024级",
     "affiliation": "长安大学公路学院",
     "title": "111",
     "summary": "111",
@@ -353,14 +353,15 @@
     "photo": "images/members/uploads/member-a39ed090c375.png",
     "originalFilename": "空白图.png",
     "mimeType": "image/png",
-    "addedAt": "2026-12-28T14:42:09+08:00"
+    "addedAt": "2026-12-28T14:42:09+08:00",
+    "editedAt": "2026-12-28T16:09:03+08:00"
   },
   {
     "id": "member-f24a49878997",
     "category": "student",
     "year": "2024",
     "name": "庞萌",
-    "role": "硕士研究生 2024级",
+    "role": "硕士研究生 · 2024级",
     "affiliation": "长安大学公路学院",
     "title": "111",
     "summary": "111",
@@ -370,7 +371,8 @@
     "photo": "images/members/uploads/member-f24a49878997.png",
     "originalFilename": "空白图.png",
     "mimeType": "image/png",
-    "addedAt": "2026-12-28T14:44:19+08:00"
+    "addedAt": "2026-12-28T14:44:19+08:00",
+    "editedAt": "2026-12-28T16:08:27+08:00"
   },
   {
     "id": "member-0ba7f1319f3f",
@@ -394,7 +396,7 @@
     "category": "student",
     "year": "2024",
     "name": "张海鹏",
-    "role": "硕士研究生 2024级",
+    "role": "硕士研究生 · 2024级",
     "affiliation": "长安大学公路学院",
     "title": "111",
     "summary": "111",
@@ -404,7 +406,8 @@
     "photo": "images/members/uploads/member-33357a66432e.png",
     "originalFilename": "空白图.png",
     "mimeType": "image/png",
-    "addedAt": "2026-12-28T14:55:16+08:00"
+    "addedAt": "2026-12-28T14:55:16+08:00",
+    "editedAt": "2026-12-28T16:08:38+08:00"
   },
   {
     "id": "member-c057690f9384",
@@ -429,7 +432,7 @@
     "category": "student",
     "year": "2024",
     "name": "纪晓萱",
-    "role": "硕士研究生 2024级",
+    "role": "硕士研究生 · 2024级",
     "affiliation": "长安大学材料科学与工程学院",
     "title": "111",
     "summary": "111",
@@ -439,7 +442,8 @@
     "photo": "images/members/uploads/member-a6e580726442.png",
     "originalFilename": "空白图.png",
     "mimeType": "image/png",
-    "addedAt": "2026-12-28T14:57:32+08:00"
+    "addedAt": "2026-12-28T14:57:32+08:00",
+    "editedAt": "2026-12-28T16:08:47+08:00"
   },
   {
     "id": "member-eb9611c81056",
