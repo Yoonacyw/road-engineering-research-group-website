@@ -1,1 +1,78 @@
-/* 此文件由网站内容管理后台自动生成（当前使用网站默认样式）。 */
+/* 此文件由网站内容管理后台「版式与外观样式编辑器」自动生成，请通过后台修改。 */
+
+:root {
+    --navy-900: #0b2440;
+    --cyan-500: #1b6fa8;
+    --surface: #fcfcfd;
+    --ink-700: #2c3d4f;
+    --container: 1200px;
+    --radius-sm: 6px;
+    --radius-md: 12px;
+}
+
+/* 字体、字号与行距 */
+body {
+    font-family: "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
+    font-size: 16px;
+    line-height: 1.8;
+    letter-spacing: 0.02em;
+    background-color: #fcfcfd;
+}
+
+p, .story-copy > p, .section-heading > p, .research-card p, .member-description {
+    font-size: 16px;
+    line-height: 1.8;
+    color: #2c3d4f;
+    text-align: justify;
+}
+.story-copy > p, .member-description, .about-page main p, .news-page main article p {
+    text-indent: 2em;
+}
+
+h1, h2, h3, h4, .hero h1, .page-header h1, .section-heading h2, .story-copy h2, .story-copy h3, .visual-copy h2 {
+    font-family: "Inter", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    font-weight: 700;
+}
+.navbar ul a { font-size: 13px; }
+.hero h1 { font-size: clamp(44px, 6.5vw, 72px); }
+.page-header h1 { font-size: clamp(32px, 5.2vw, 48px); }
+.section-heading h2, .story-copy h2, .members-section-heading h2 { font-size: clamp(24px, 3.8vw, 34px); }
+.research-card h3, .story-copy h3, .member-detail h3, .achievement-record h3 { font-size: 20px; }
+
+/* 导航栏位置与固定方式 */
+
+/* 首屏与子页页眉位置 */
+.hero { align-items: center; }
+.hero { justify-content: center; text-align: center; }
+.hero-content { margin: 0 auto; }
+.hero-kicker { padding-left: 0; }
+.hero-kicker::before { display: none; }
+.hero h1, .hero-content > p { margin-left: auto; margin-right: auto; }
+.hero-actions { justify-content: center; }
+.page-header { justify-content: center; text-align: center; }
+.page-header > div { margin: 0 auto; }
+.page-header p { margin-left: auto; margin-right: auto; }
+.page-header .hero-kicker { padding-left: 0; }
+.page-header .hero-kicker::before { display: none; }
+
+/* 板块标题居中单栏 */
+.section-heading, .members-section-heading {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 16px;
+}
+.section-heading > p { padding-left: 0; border-left: none; max-width: 720px; }
+.section-heading .eyebrow { padding-left: 0; }
+.section-heading .eyebrow::before { display: none; }
+
+/* 版面宽度、间距与卡片格式 */
+.section { margin-top: 96px; margin-bottom: 96px; }
+.members-page .members-layout { width: min(1200px, calc(100% - 48px)); margin-top: 96px; margin-bottom: 96px; }
+.research-grid, .member-grid, .process-grid, .feature-grid, .activity-grid { gap: 16px; }
+.research-card, .member-card, .achievement-record { padding: 28px; border-radius: 6px; }
+.research-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+@media (max-width: 780px) {
+    .research-grid { grid-template-columns: 1fr; }
+}
