@@ -475,5 +475,22 @@
     "mimeType": "image/png",
     "addedAt": "2026-12-28T14:58:15+08:00",
     "editedAt": "2026-12-28T15:02:26+08:00"
+  },
+  {
+    "id": "member-a148abf05e43",
+    "category": "student",
+    "year": "2026",
+    "name": "徐骏尧",
+    "role": "硕士研究生 2026级",
+    "affiliation": "长安大学公路学院",
+    "title": "111",
+    "summary": "111",
+    "tags": [],
+    "order": 100,
+    "example": false,
+    "photo": "images/members/uploads/member-a148abf05e43.png",
+    "originalFilename": "空白图.png",
+    "mimeType": "image/png",
+    "addedAt": "2026-12-28T15:55:17+08:00"
   }
 ]
