@@ -460,7 +460,7 @@
   },
   {
     "id": "member-c495f28b00b4",
-    "category": "faculty",
+    "category": "student",
     "year": "2025",
     "name": "刘国康",
     "role": "硕士研究生 2025级",
@@ -473,6 +473,7 @@
     "photo": "images/members/uploads/member-c495f28b00b4.png",
     "originalFilename": "空白图.png",
     "mimeType": "image/png",
-    "addedAt": "2026-12-28T14:58:15+08:00"
+    "addedAt": "2026-12-28T14:58:15+08:00",
+    "editedAt": "2026-12-28T15:02:26+08:00"
   }
 ]
