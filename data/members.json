@@ -230,5 +230,39 @@
     "originalFilename": "空白图.png",
     "mimeType": "image/png",
     "addedAt": "2026-12-28T14:21:15+08:00"
+  },
+  {
+    "id": "member-799434aaef23",
+    "category": "student",
+    "year": "2023",
+    "name": "赵泽栋",
+    "role": "博士研究生 · 2023级",
+    "affiliation": "长安大学公路学院",
+    "title": "111",
+    "summary": "111",
+    "tags": [],
+    "order": 1,
+    "example": false,
+    "photo": "images/members/uploads/member-799434aaef23.png",
+    "originalFilename": "空白图.png",
+    "mimeType": "image/png",
+    "addedAt": "2026-12-28T14:22:24+08:00"
+  },
+  {
+    "id": "member-70e6ab7ea36a",
+    "category": "student",
+    "year": "2023",
+    "name": "姜欣野",
+    "role": "博士研究生 · 2023级",
+    "affiliation": "长安大学公路学院",
+    "title": "111",
+    "summary": "111",
+    "tags": [],
+    "order": 2,
+    "example": false,
+    "photo": "images/members/uploads/member-70e6ab7ea36a.png",
+    "originalFilename": "空白图.png",
+    "mimeType": "image/png",
+    "addedAt": "2026-12-28T14:23:02+08:00"
   }
 ]
