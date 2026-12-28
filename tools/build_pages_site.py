@@ -27,6 +27,7 @@ PUBLIC_CSS = (
     "members.css",
     "join.css",
     "contact.css",
+    "custom-style.css",
 )
 PUBLIC_JS = (
     "main.js",
@@ -38,6 +39,7 @@ PUBLIC_DATA = (
     "achievements.json",
     "members.json",
     "news.json",
+    "site-style.json",
 )
 REFERENCE_PATTERN = re.compile(r"(?:href|src)=[\"']([^\"']+)[\"']")
 
