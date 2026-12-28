@@ -337,5 +337,39 @@
     "mimeType": "image/png",
     "addedAt": "2026-12-28T14:29:59+08:00",
     "editedAt": "2026-12-28T14:33:03+08:00"
+  },
+  {
+    "id": "member-a39ed090c375",
+    "category": "student",
+    "year": "2024",
+    "name": "段霖波",
+    "role": "硕士研究生 2024级",
+    "affiliation": "长安大学公路学院",
+    "title": "111",
+    "summary": "111",
+    "tags": [],
+    "order": 100,
+    "example": false,
+    "photo": "images/members/uploads/member-a39ed090c375.png",
+    "originalFilename": "空白图.png",
+    "mimeType": "image/png",
+    "addedAt": "2026-12-28T14:42:09+08:00"
+  },
+  {
+    "id": "member-f24a49878997",
+    "category": "student",
+    "year": "2024",
+    "name": "庞萌",
+    "role": "硕士研究生 2024级",
+    "affiliation": "长安大学公路学院",
+    "title": "111",
+    "summary": "111",
+    "tags": [],
+    "order": 100,
+    "example": false,
+    "photo": "images/members/uploads/member-f24a49878997.png",
+    "originalFilename": "空白图.png",
+    "mimeType": "image/png",
+    "addedAt": "2026-12-28T14:44:19+08:00"
   }
 ]
