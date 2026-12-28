@@ -59,3 +59,58 @@ jobs:
       - name: 部署到 GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  deploy-cloudflare:
+    name: 同步到 Cloudflare Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      deployments: write
+
+    steps:
+      - name: 检查 Cloudflare 同步密钥
+        id: check_cf
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$CF_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "未配置 CLOUDFLARE_API_TOKEN，跳过 Cloudflare Pages 自动同步（不影响 GitHub Pages）。"
+          fi
+
+      - name: 检出网站仓库
+        if: steps.check_cf.outputs.enabled == 'true'
+        uses: actions/checkout@v6
+
+      - name: 生成仅包含公开内容的网站目录
+        if: steps.check_cf.outputs.enabled == 'true'
+        run: python tools/build_pages_site.py --output _site
+
+      - name: 校验单文件大小（Cloudflare 上限 25 MiB）
+        if: steps.check_cf.outputs.enabled == 'true'
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          limit = 25 * 1024 * 1024
+          oversized = [
+              (p.relative_to("_site").as_posix(), p.stat().st_size / (1024 * 1024))
+              for p in Path("_site").rglob("*")
+              if p.is_file() and p.stat().st_size >= limit
+          ]
+          if oversized:
+              for rel, mb in oversized:
+                  print(f"::error::文件 {rel} 大小为 {mb:.2f} MiB，超过 Cloudflare Pages 单文件 25 MiB 上限")
+              raise SystemExit(1)
+          PY
+
+      - name: 部署到 Cloudflare Pages
+        if: steps.check_cf.outputs.enabled == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || '93610764d136d263b68bfcc57d671508' }}
+          command: pages deploy _site --project-name=chd-mark-group --branch=main --commit-dirty=true
