@@ -411,7 +411,7 @@
     "category": "student",
     "year": "2024",
     "name": "郭倩",
-    "role": "硕士研究生 2024级",
+    "role": "硕士研究生 · 2024级",
     "affiliation": "长安大学材料科学与工程学院",
     "title": "111",
     "summary": "111",
@@ -421,7 +421,8 @@
     "photo": "images/members/uploads/member-c057690f9384.png",
     "originalFilename": "空白图.png",
     "mimeType": "image/png",
-    "addedAt": "2026-12-28T14:55:33+08:00"
+    "addedAt": "2026-12-28T14:55:33+08:00",
+    "editedAt": "2026-12-28T16:00:31+08:00"
   },
   {
     "id": "member-a6e580726442",
